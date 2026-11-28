@@ -1,28 +1,66 @@
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { fr } from "./i18n/fr";
+import { AuthProvider } from "./features/auth/AuthProvider";
+import { GuardedRoutes, RootRedirect } from "./features/auth/guards";
+import { WelcomeScreen } from "./features/auth/WelcomeScreen";
+import { SignUpScreen } from "./features/auth/SignUpScreen";
+import { ConfirmEmailScreen } from "./features/auth/ConfirmEmailScreen";
+import { SignInScreen } from "./features/auth/SignInScreen";
+import { ForgotPasswordScreen } from "./features/auth/ForgotPasswordScreen";
+import { ResetPasswordScreen } from "./features/auth/ResetPasswordScreen";
+import { HomeScreen } from "./features/home/HomeScreen";
+import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
+import { TermsScreen } from "./features/legal/TermsScreen";
 import "./App.css";
 
-export function App() {
+function UpdateBanner() {
   const {
     needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW();
 
+  if (!needRefresh) return null;
   return (
-    <main className="app">
-      {needRefresh && (
-        <div className="maj" role="status">
-          <span>{fr.miseAJour.disponible}</span>
-          <button className="maj__bouton" onClick={() => void updateServiceWorker(true)}>
-            {fr.miseAJour.recharger}
-          </button>
-        </div>
-      )}
-      <h1 className="app__titre">
-        App <span className="app__titre-accent">Sport</span>
-      </h1>
-      <p className="app__accroche">{fr.app.accroche}</p>
-      <p className="app__version">{fr.app.version(__APP_VERSION__)}</p>
-    </main>
+    <div className="maj" role="status">
+      <span>{fr.miseAJour.disponible}</span>
+      <button className="maj__bouton" onClick={() => void updateServiceWorker(true)}>
+        {fr.miseAJour.recharger}
+      </button>
+    </div>
+  );
+}
+
+// HashRouter : GitHub Pages ne sait pas servir une SPA sur des chemins profonds,
+// le hash (#/connexion) évite les 404 au rechargement.
+export function App() {
+  return (
+    <HashRouter>
+      <UpdateBanner />
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+
+          <Route element={<GuardedRoutes allow="auth" />}>
+            <Route path="/bienvenue" element={<WelcomeScreen />} />
+            <Route path="/inscription" element={<SignUpScreen />} />
+            <Route path="/connexion" element={<SignInScreen />} />
+            <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
+          </Route>
+
+          {/* Accessibles quel que soit l'état de session */}
+          <Route path="/confirmation-email" element={<ConfirmEmailScreen />} />
+          <Route path="/nouveau-mot-de-passe" element={<ResetPasswordScreen />} />
+          <Route path="/confidentialite" element={<PrivacyPolicyScreen />} />
+          <Route path="/cgu" element={<TermsScreen />} />
+
+          <Route element={<GuardedRoutes allow="home" />}>
+            <Route path="/accueil" element={<HomeScreen />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </HashRouter>
   );
 }
