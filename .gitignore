@@ -14,6 +14,11 @@ test-results/
 .env
 .env.*
 !.env.example
+.claude/settings.local.json
+supabase/.temp/
+
+# Propre à chaque machine (chemins absolus)
+.claude/launch.json
 
 # Divers
 .DS_Store
