@@ -1,0 +1,45 @@
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: deploiement
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build pour GitHub Pages
+        run: pnpm build
+        env:
+          # L'app est servie sous https://<compte>.github.io/app-sport/
+          BASE_PATH: /app-sport/
+      - uses: actions/configure-pages@v5
+        with:
+          # Active GitHub Pages (source « GitHub Actions ») au premier passage.
+          enablement: true
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - id: deploiement
+        uses: actions/deploy-pages@v4
