@@ -37,6 +37,7 @@
 
 .maj {
   position: fixed;
+  z-index: 10;
   top: calc(12px + env(safe-area-inset-top));
   left: 12px;
   right: 12px;
