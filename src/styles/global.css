@@ -8,6 +8,8 @@
   --alerte: #ff9f43;
   --texte: #f2f4f7;
   --texte-secondaire: #a3a9b6;
+  --silhouette: #2e3440;
+  --silhouette-trait: #11141a;
 
   color-scheme: dark;
 }
@@ -20,6 +22,8 @@
   --alerte: #c66a00;
   --texte: #171a20;
   --texte-secondaire: #5a6170;
+  --silhouette: #c9cfda;
+  --silhouette-trait: #868e9e;
 
   color-scheme: light;
 }
@@ -32,6 +36,8 @@
     --alerte: #c66a00;
     --texte: #171a20;
     --texte-secondaire: #5a6170;
+    --silhouette: #c9cfda;
+    --silhouette-trait: #868e9e;
 
     color-scheme: light;
   }

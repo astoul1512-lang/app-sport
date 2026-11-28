@@ -300,6 +300,149 @@
   border-radius: 12px;
 }
 
+/* Coquille : écrans connectés avec la barre d'onglets en bas */
+
+.coquille .ecran {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.onglets {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--bordure);
+}
+
+.onglets__onglet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  border-radius: 12px;
+  color: var(--texte-secondaire);
+  text-decoration: none;
+  font-size: 0.7rem;
+}
+
+.onglets__onglet--actif {
+  color: var(--effort);
+  font-weight: 600;
+}
+
+/* États vides des onglets à venir */
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.vide__titre {
+  margin: 0;
+  font-weight: 600;
+}
+
+.vide__detail {
+  margin: 0;
+  color: var(--texte-secondaire);
+  font-size: 0.9rem;
+}
+
+/* Silhouette paramétrique */
+
+.silhouette__corps {
+  fill: var(--silhouette);
+}
+
+.silhouette__definition path {
+  stroke: var(--silhouette-trait);
+  stroke-width: 1.4;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.silhouettes-duo {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.silhouettes-duo figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--texte-secondaire);
+  font-size: 0.85rem;
+}
+
+/* Carte du corps tactile */
+
+.carte-corps {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.carte-corps__figure {
+  margin: 0;
+  flex: 1;
+  max-width: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--texte-secondaire);
+  font-size: 0.85rem;
+}
+
+.carte-corps__figure svg {
+  width: 100%;
+  height: auto;
+}
+
+.carte-corps__zone {
+  cursor: pointer;
+}
+
+.carte-corps__zone ellipse {
+  fill: var(--effort);
+  opacity: 0.1;
+  stroke: var(--texte-secondaire);
+  stroke-dasharray: 3 3;
+}
+
+.carte-corps__zone:focus-visible {
+  outline: 2px solid var(--effort);
+}
+
+.carte-corps__zone--active ellipse {
+  opacity: 0.5;
+  stroke: var(--effort);
+  stroke-dasharray: none;
+}
+
+.carte-corps__zone[aria-disabled="true"] {
+  cursor: default;
+}
+
+.carte-corps__zone[aria-disabled="true"] ellipse {
+  opacity: 0.04;
+}
+
 .maj {
   position: fixed;
   z-index: 10;

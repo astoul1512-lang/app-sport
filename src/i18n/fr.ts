@@ -16,6 +16,9 @@ export const fr = {
     annuler: "Annuler",
     passerEtape: "Passer cette étape",
     erreurInattendue: "Une erreur est survenue. Réessaie dans un instant.",
+    ajouterSeance: "+ Ajouter une séance",
+    declarerActivite: "J'ai déjà fait une activité",
+    bientotDisponible: "Bientôt disponible",
   },
   champs: {
     email: "Email",
@@ -160,6 +163,64 @@ export const fr = {
     bonjour: (prenom: string) => `Bonjour ${prenom}`,
     bonjourSansPrenom: "Bonjour",
     aVenir: "Tes séances guidées arrivent au prochain lot. Ton profil est prêt.",
+    reglages: "Réglages",
+  },
+  onglets: {
+    accueil: "Accueil",
+    seances: "Séances",
+    courir: "Courir",
+    progres: "Progrès",
+    profil: "Profil",
+  },
+  objectifs: {
+    "lose-fat": {
+      titre: "Perdre du gras",
+      detail: "Affiner la silhouette, réduire le tour de taille",
+    },
+    "gain-muscle": { titre: "Prendre du muscle", detail: "Plus de volume et de force" },
+    tone: { titre: "Me tonifier", detail: "Muscles plus visibles, sans prendre de volume" },
+    fitness: { titre: "Être en forme", detail: "Énergie, santé, régularité" },
+    "run-better": { titre: "Courir mieux", detail: "Courir plus longtemps ou plus vite" },
+  },
+  silhouette: {
+    masseGrasse: "Masse grasse",
+    muscle: "Muscle",
+    grasNiveaux: ["Très faible", "Faible", "Moyenne", "Élevée", "Très élevée"],
+    muscleNiveaux: ["Très peu", "Peu", "Moyen", "Développé", "Très développé"],
+    aujourdHui: "Aujourd'hui",
+    monObjectif: "Mon objectif",
+    apercu: "Silhouette dessinée",
+    prudence:
+      "C'est une direction, pas une promesse : le résultat dépend aussi de l'alimentation, du sommeil et de la régularité.",
+  },
+  carteCorps: {
+    face: "Face",
+    dos: "Dos",
+  },
+  seancesOnglet: {
+    titre: "Séances",
+    aVenir: "Les séances guidées arrivent bientôt.",
+    detail:
+      "En attendant, tu peux ajouter une séance à ton planning ou déclarer une activité déjà faite.",
+  },
+  courirOnglet: {
+    titre: "Courir",
+    aVenir: "La course avec GPS arrive bientôt.",
+    detail: "En attendant, tu peux planifier une sortie ou déclarer une course déjà faite.",
+  },
+  progresOnglet: {
+    titre: "Progrès",
+    aVenir: "Tes courbes et records arrivent bientôt.",
+    detail: "Chaque séance faite ou déclarée est déjà comptée dans tes jauges de la semaine.",
+  },
+  profilOnglet: {
+    titre: "Profil",
+    objectif: "Objectif",
+    sansObjectif: "Pas encore d'objectif choisi.",
+    silhouettes: "Ta silhouette",
+    zones: "Zones prioritaires",
+    sansZones: "Aucune zone choisie.",
+    modifier: "Modifier mon profil",
     reglages: "Réglages",
   },
   reglages: {
