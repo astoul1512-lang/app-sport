@@ -34,6 +34,10 @@ jobs:
         env:
           # L'app est servie sous https://<compte>.github.io/app-sport/
           BASE_PATH: /app-sport/
+          # Clés PUBLIQUES (règle 6 : la clé publishable et l'URL peuvent aller côté client ;
+          # elles finissent de toute façon dans le bundle servi au navigateur).
+          VITE_SUPABASE_URL: https://tgmsumtwkyjotzqsxgjn.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_wo3q_Z9_cEOQkSc7i-ghkQ_vRpw7OX_
       - uses: actions/configure-pages@v5
         with:
           # Active GitHub Pages (source « GitHub Actions ») au premier passage.
