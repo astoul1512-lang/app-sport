@@ -6,23 +6,25 @@ Complète `docs/SPEC.md`. Ce sont les bases attendues de toute application : à 
 
 Écrans et parcours :
 
-| Écran | Contenu | Règles |
-| --- | --- | --- |
-| Accueil non connecté | Icône, nom, « Créer un compte », « J'ai déjà un compte » | Affiché seulement sans session |
-| Inscription | Email, mot de passe (afficher/masquer), case consentement (voir §5) | Mot de passe 8 caractères min. avec lettres et chiffres ; message clair si l'email existe déjà |
-| Confirmation email | « Un lien t'a été envoyé à … », bouton « Renvoyer » (désactivé 60 s) | Confirmation obligatoire avant la première connexion |
-| Connexion | Email, mot de passe, « Mot de passe oublié ? » | Erreur unique « Email ou mot de passe incorrect » (ne pas dire lequel) |
-| Mot de passe oublié | Email → envoi du lien | Même message que l'email existe ou non |
-| Nouveau mot de passe | Ouvert depuis le lien reçu | Puis connexion automatique |
-| Compte (dans Réglages) | Changer d'email, changer de mot de passe, se déconnecter, supprimer mon compte | Suppression : double confirmation, efface toutes les données (cascade) |
+| Écran                  | Contenu                                                                        | Règles                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Accueil non connecté   | Icône, nom, « Créer un compte », « J'ai déjà un compte »                       | Affiché seulement sans session                                                                 |
+| Inscription            | Email, mot de passe (afficher/masquer), case consentement (voir §5)            | Mot de passe 8 caractères min. avec lettres et chiffres ; message clair si l'email existe déjà |
+| Confirmation email     | « Un lien t'a été envoyé à … », bouton « Renvoyer » (désactivé 60 s)           | Confirmation obligatoire avant la première connexion                                           |
+| Connexion              | Email, mot de passe, « Mot de passe oublié ? »                                 | Erreur unique « Email ou mot de passe incorrect » (ne pas dire lequel)                         |
+| Mot de passe oublié    | Email → envoi du lien                                                          | Même message que l'email existe ou non                                                         |
+| Nouveau mot de passe   | Ouvert depuis le lien reçu                                                     | Puis connexion automatique                                                                     |
+| Compte (dans Réglages) | Changer d'email, changer de mot de passe, se déconnecter, supprimer mon compte | Suppression : double confirmation, efface toutes les données (cascade)                         |
 
 Comportements :
+
 - Session conservée : on reste connecté à la réouverture de l'app (rafraîchissement automatique du jeton).
 - Hors connexion : si une session existe, l'app fonctionne normalement et synchronise au retour du réseau.
 - Liens des emails : redirigent vers l'URL de prod (`https://astoul1512-lang.github.io/app-sport/`) et vers `http://localhost:5173` en dev. Les déclarer dans Supabase > Authentication > URL Configuration.
 - Un profil vide est créé automatiquement à l'inscription (trigger SQL sur `auth.users`), puis l'onboarding s'ouvre.
 
 Réglages Supabase à faire (Adrien, guidé par Claude Code) :
+
 - Activer la confirmation d'email et la protection contre les mots de passe divulgués.
 - **Configurer un SMTP personnalisé (Brevo ou Resend, gratuits) avant d'inviter qui que ce soit** : sans lui, Supabase n'envoie qu'aux membres de l'équipe du projet, avec une limite de 2 emails par heure. Pour les tests d'Adrien seul, le service par défaut suffit.
 - Personnaliser les emails en français (inscription, mot de passe oublié, changement d'email).
@@ -30,6 +32,7 @@ Réglages Supabase à faire (Adrien, guidé par Claude Code) :
 ## 2. Onboarding (premier lancement après inscription)
 
 4 étapes avec barre de progression, chacune passable sauf la 1 :
+
 1. Prénom, sexe, année de naissance, taille, poids, tour de taille.
 2. Silhouette actuelle et silhouette visée, 1 à 3 zones prioritaires.
 3. Niveau : tests guidés (pompes max, squats en 1 min, gainage max, course continue), ou « je ne sais pas » = débutant.
@@ -39,16 +42,16 @@ Réglages Supabase à faire (Adrien, guidé par Claude Code) :
 
 ## 3. Personnalisation : écran Réglages
 
-| Section | Réglages |
-| --- | --- |
-| Profil | Prénom, avatar (initiales sur couleur au choix), données physiques, objectif, zones, disponibilités, matériel. Toute modification propose de régénérer le programme |
-| Séances | Voix on/off, voix (liste des voix françaises du téléphone), volume des bips, durée de repos par défaut (30 à 180 s), durée de préparation (5 à 15 s), démos animées on/off |
-| Course | Annonces tous les X km ou X minutes, écran maintenu allumé on/off |
-| Rappels | Notifications de séance (jours et heure), avec demande d'autorisation au moment de l'activation |
-| Affichage | Thème sombre (défaut) / clair / automatique, unités (kg et cm par défaut), premier jour de la semaine |
-| Compte | Voir §1 |
-| Confidentialité | Exporter mes données (fichier JSON), politique de confidentialité, conditions d'utilisation, supprimer mon compte |
-| À propos | Version (déjà en place), crédits, sources scientifiques |
+| Section         | Réglages                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Profil          | Prénom, avatar (initiales sur couleur au choix), données physiques, objectif, zones, disponibilités, matériel. Toute modification propose de régénérer le programme        |
+| Séances         | Voix on/off, voix (liste des voix françaises du téléphone), volume des bips, durée de repos par défaut (30 à 180 s), durée de préparation (5 à 15 s), démos animées on/off |
+| Course          | Annonces tous les X km ou X minutes, écran maintenu allumé on/off                                                                                                          |
+| Rappels         | Notifications de séance (jours et heure), avec demande d'autorisation au moment de l'activation                                                                            |
+| Affichage       | Thème sombre (défaut) / clair / automatique, unités (kg et cm par défaut), premier jour de la semaine                                                                      |
+| Compte          | Voir §1                                                                                                                                                                    |
+| Confidentialité | Exporter mes données (fichier JSON), politique de confidentialité, conditions d'utilisation, supprimer mon compte                                                          |
+| À propos        | Version (déjà en place), crédits, sources scientifiques                                                                                                                    |
 
 Stockage : réglages d'appareil (voix, volume) en local ; réglages liés à la personne dans `profiles.settings` (jsonb) pour les retrouver sur un autre appareil.
 
