@@ -167,6 +167,70 @@
   color: var(--texte);
 }
 
+/* Onboarding */
+
+.progression__etiquette {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texte-secondaire);
+}
+
+.progression {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.progression__barre {
+  height: 100%;
+  background: var(--effort);
+  transition: width 0.2s ease;
+}
+
+.champ--fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.champ--fieldset legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.champ__question {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #2c313c;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.chip--actif {
+  background: var(--effort);
+  border-color: var(--effort);
+  color: var(--fond);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Boutons et liens */
 
 .bouton {

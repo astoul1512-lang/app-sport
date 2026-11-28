@@ -9,6 +9,7 @@ import { ConfirmEmailScreen } from "./features/auth/ConfirmEmailScreen";
 import { SignInScreen } from "./features/auth/SignInScreen";
 import { ForgotPasswordScreen } from "./features/auth/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "./features/auth/ResetPasswordScreen";
+import { OnboardingScreen } from "./features/onboarding/OnboardingScreen";
 import { HomeScreen } from "./features/home/HomeScreen";
 import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
 import { TermsScreen } from "./features/legal/TermsScreen";
@@ -53,6 +54,10 @@ export function App() {
           <Route path="/nouveau-mot-de-passe" element={<ResetPasswordScreen />} />
           <Route path="/confidentialite" element={<PrivacyPolicyScreen />} />
           <Route path="/cgu" element={<TermsScreen />} />
+
+          <Route element={<GuardedRoutes allow="onboarding" />}>
+            <Route path="/onboarding" element={<OnboardingScreen />} />
+          </Route>
 
           <Route element={<GuardedRoutes allow="home" />}>
             <Route path="/accueil" element={<HomeScreen />} />
