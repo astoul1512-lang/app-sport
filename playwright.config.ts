@@ -11,6 +11,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
     trace: "on-first-retry",
+    // Sans ça, le service worker de la PWA court-circuite les mocks réseau.
+    serviceWorkers: "block",
   },
   projects: [
     {
@@ -27,5 +29,11 @@ export default defineConfig({
     url: "http://localhost:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      // Les tests E2E simulent tout le réseau Supabase : URL réelle pour que
+      // les mocks l'interceptent, clé factice (aucun vrai appel ne part).
+      VITE_SUPABASE_URL: "https://tgmsumtwkyjotzqsxgjn.supabase.co",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_factice_pour_les_tests",
+    },
   },
 });

@@ -35,6 +35,271 @@
   color: var(--texte-secondaire);
 }
 
+/* Écrans */
+
+.ecran {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.ecran--centre {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ecran--texte h2 {
+  margin-bottom: 0;
+}
+
+.ecran--texte p {
+  margin-top: 8px;
+  line-height: 1.5;
+  color: var(--texte-secondaire);
+}
+
+.bienvenue__icone {
+  border-radius: 22%;
+}
+
+.bienvenue__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 16px;
+}
+
+/* Formulaires */
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.champ__label {
+  font-weight: 600;
+}
+
+.champ__input {
+  font: inherit;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--texte);
+  width: 100%;
+}
+
+.champ__input:focus-visible {
+  outline: 2px solid var(--effort);
+  outline-offset: 1px;
+}
+
+.champ__mdp {
+  position: relative;
+  display: flex;
+}
+
+.champ__mdp .champ__input {
+  padding-right: 54px;
+}
+
+.champ__oeil {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--texte-secondaire);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.champ__aide {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texte-secondaire);
+}
+
+.champ__erreur,
+.formulaire__erreur {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--alerte);
+}
+
+.consentement {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 0.9rem;
+  color: var(--texte-secondaire);
+}
+
+.consentement input {
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  accent-color: var(--effort);
+}
+
+.consentement a {
+  color: var(--texte);
+}
+
+/* Onboarding */
+
+.progression__etiquette {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texte-secondaire);
+}
+
+.progression {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.progression__barre {
+  height: 100%;
+  background: var(--effort);
+  transition: width 0.2s ease;
+}
+
+.champ--fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.champ--fieldset legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+
+.champ__question {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.chip--actif {
+  background: var(--effort);
+  border-color: var(--effort);
+  color: var(--fond);
+  font-weight: 600;
+}
+
+.chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Boutons et liens */
+
+.bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: var(--effort);
+  color: var(--fond);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.bouton--secondaire {
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.bouton--danger {
+  background: none;
+  border: 1px solid var(--alerte);
+  color: var(--alerte);
+}
+
+.lien {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--texte-secondaire);
+  text-align: center;
+}
+
+/* Réglages */
+
+.reglages__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.reglages__section h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.reglages__danger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--alerte);
+  border-radius: 12px;
+}
+
 .maj {
   position: fixed;
   z-index: 10;

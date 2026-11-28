@@ -2,6 +2,7 @@
 :root {
   --fond: #0f1115;
   --surface: #1a1d24;
+  --bordure: #2c313c;
   --effort: #c6f432;
   --repos: #5ab0ff;
   --alerte: #ff9f43;
@@ -9,6 +10,31 @@
   --texte-secondaire: #a3a9b6;
 
   color-scheme: dark;
+}
+
+/* Thème clair : choisi dans Réglages > Affichage (data-theme posé par src/lib/theme.ts) */
+:root[data-theme="light"] {
+  --fond: #f5f6f8;
+  --surface: #ffffff;
+  --bordure: #d6dae2;
+  --alerte: #c66a00;
+  --texte: #171a20;
+  --texte-secondaire: #5a6170;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --fond: #f5f6f8;
+    --surface: #ffffff;
+    --bordure: #d6dae2;
+    --alerte: #c66a00;
+    --texte: #171a20;
+    --texte-secondaire: #5a6170;
+
+    color-scheme: light;
+  }
 }
 
 * {
