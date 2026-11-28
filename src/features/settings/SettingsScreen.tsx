@@ -392,7 +392,8 @@ function PrivacySection() {
     link.href = url;
     link.download = `app-sport-export-${new Date().toISOString().slice(0, 10)}.json`;
     link.click();
-    URL.revokeObjectURL(url);
+    // Révocation différée : immédiate, elle peut casser le téléchargement sur Safari iOS.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return (
