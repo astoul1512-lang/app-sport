@@ -1,12 +1,25 @@
+# Dépendances
 node_modules/
+
+# Build
 dist/
 dev-dist/
+
+# Tests
 coverage/
 playwright-report/
 test-results/
+
+# Environnement (jamais de secrets dans le dépôt)
 .env
 .env.*
 !.env.example
-.DS_Store
 .claude/settings.local.json
 supabase/.temp/
+
+# Propre à chaque machine (chemins absolus)
+.claude/launch.json
+
+# Divers
+.DS_Store
+*.local

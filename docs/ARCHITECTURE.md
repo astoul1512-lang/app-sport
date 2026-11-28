@@ -25,15 +25,15 @@ e2e/
 
 Voir `supabase/migrations/0001_init.sql`. Toutes les tables utilisateur portent `user_id uuid references auth.users` et une politique RLS « chacun ne voit et ne modifie que ses lignes ». Le catalogue `exercises` est en lecture seule pour tous les utilisateurs connectés.
 
-| Table | Rôle |
-| --- | --- |
-| `profiles` | profil, objectif, silhouettes, zones prioritaires, disponibilités |
-| `measurements` | poids, tour de taille et mensurations datés |
-| `exercises` | catalogue (zones principales/secondaires, échelle, clé d'animation) |
-| `programs` | programme généré (4 semaines), paramètres du moteur |
-| `sessions` | séance prévue ou faite (renfo, course, activité déclarée), durée, RPE |
-| `set_logs` | séries réalisées : exercice, reps ou secondes, RIR |
-| `runs` | données GPS d'une course : distance, durée, tracé (GeoJSON) |
+| Table          | Rôle                                                                  |
+| -------------- | --------------------------------------------------------------------- |
+| `profiles`     | profil, objectif, silhouettes, zones prioritaires, disponibilités     |
+| `measurements` | poids, tour de taille et mensurations datés                           |
+| `exercises`    | catalogue (zones principales/secondaires, échelle, clé d'animation)   |
+| `programs`     | programme généré (4 semaines), paramètres du moteur                   |
+| `sessions`     | séance prévue ou faite (renfo, course, activité déclarée), durée, RPE |
+| `set_logs`     | séries réalisées : exercice, reps ou secondes, RIR                    |
+| `runs`         | données GPS d'une course : distance, durée, tracé (GeoJSON)           |
 
 ## Modules techniques sensibles
 

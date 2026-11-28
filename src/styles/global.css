@@ -1,0 +1,48 @@
+/* Identité visuelle de la maquette (docs/SPEC.md) */
+:root {
+  --fond: #0f1115;
+  --surface: #1a1d24;
+  --effort: #c6f432;
+  --repos: #5ab0ff;
+  --alerte: #ff9f43;
+  --texte: #f2f4f7;
+  --texte-secondaire: #a3a9b6;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--fond);
+  color: var(--texte);
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
