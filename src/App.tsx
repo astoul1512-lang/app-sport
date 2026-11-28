@@ -1,6 +1,9 @@
+import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { fr } from "./i18n/fr";
+import { applyTheme, isTheme } from "./lib/theme";
+import { useAuth } from "./features/auth/auth-context";
 import { AuthProvider } from "./features/auth/AuthProvider";
 import { GuardedRoutes, RootRedirect } from "./features/auth/guards";
 import { WelcomeScreen } from "./features/auth/WelcomeScreen";
@@ -11,6 +14,7 @@ import { ForgotPasswordScreen } from "./features/auth/ForgotPasswordScreen";
 import { ResetPasswordScreen } from "./features/auth/ResetPasswordScreen";
 import { OnboardingScreen } from "./features/onboarding/OnboardingScreen";
 import { HomeScreen } from "./features/home/HomeScreen";
+import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
 import { TermsScreen } from "./features/legal/TermsScreen";
 import "./App.css";
@@ -32,6 +36,16 @@ function UpdateBanner() {
   );
 }
 
+// Applique le thème choisi dans Réglages (profiles.settings.theme) dès que le profil arrive.
+function ThemeSync() {
+  const { profile } = useAuth();
+  useEffect(() => {
+    const settings = (profile?.settings ?? {}) as Record<string, unknown>;
+    applyTheme(isTheme(settings.theme) ? settings.theme : "dark");
+  }, [profile]);
+  return null;
+}
+
 // HashRouter : GitHub Pages ne sait pas servir une SPA sur des chemins profonds,
 // le hash (#/connexion) évite les 404 au rechargement.
 export function App() {
@@ -39,6 +53,7 @@ export function App() {
     <HashRouter>
       <UpdateBanner />
       <AuthProvider>
+        <ThemeSync />
         <Routes>
           <Route path="/" element={<RootRedirect />} />
 
@@ -61,6 +76,7 @@ export function App() {
 
           <Route element={<GuardedRoutes allow="home" />}>
             <Route path="/accueil" element={<HomeScreen />} />
+            <Route path="/reglages" element={<SettingsScreen />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
