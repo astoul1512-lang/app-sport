@@ -11,26 +11,45 @@ concurrency:
 
 jobs:
   check:
-    # ne tourne qu'une fois le projet initialisé (lot 0)
-    if: hashFiles('package.json') != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      # hashFiles n'est évaluable qu'après le checkout : placé dans un `if` au
+      # niveau du job, il rend le workflow invalide et aucun job ne démarre.
+      - name: Le projet est-il initialisé ? (lot 0)
+        id: projet
+        run: |
+          if [ -f package.json ]; then
+            echo "initialise=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "initialise=false" >> "$GITHUB_OUTPUT"
+            echo "Pas de package.json : lot 0 non démarré, étapes de build ignorées." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: pnpm/action-setup@v4
+        if: steps.projet.outputs.initialise == 'true'
       - uses: actions/setup-node@v4
+        if: steps.projet.outputs.initialise == 'true'
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.projet.outputs.initialise == 'true'
       - name: Lint, types et tests unitaires
+        if: steps.projet.outputs.initialise == 'true'
         run: pnpm check
       - name: Build
+        if: steps.projet.outputs.initialise == 'true'
         run: pnpm build
       - name: Tests de bout en bout (mobile)
+        if: steps.projet.outputs.initialise == 'true'
         run: |
           pnpm exec playwright install --with-deps chromium webkit
           pnpm test:e2e
+
+      # Ce contrôle ne dépend pas du projet : il tourne dès maintenant.
       - name: Secrets dans le code ?
         run: |
           if git grep -nE "service_role|sb_secret_|SUPABASE_SERVICE" -- ':!*.md' ':!.github/**'; then
