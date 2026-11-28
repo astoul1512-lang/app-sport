@@ -62,6 +62,8 @@ Trois pièges rencontrés :
 - `~/.local/bin` doit être **dans le `PATH`**, sinon `gh: command not found` juste après l'installation.
 - Le `--scopes workflow` est indispensable : sans lui, GitHub refuse l'envoi des fichiers `.github/workflows/`.
 
+Le fichier `.nvmrc` à la racine fige Node 22 pour ce projet : un `nvm use` dans le dossier suffit à s'aligner sur la CI, sans toucher à la version par défaut du Mac.
+
 ## 3. Mettre le kit dans le dépôt
 
 ```bash
