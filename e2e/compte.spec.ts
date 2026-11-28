@@ -183,6 +183,9 @@ test("mot de passe oublié : même message, que le compte existe ou non", async 
 
   await page.getByRole("link", { name: "J'ai déjà un compte" }).click();
   await page.getByRole("link", { name: "Mot de passe oublié ?" }).click();
+  // L'écran Connexion a aussi un champ Email : attendre le nouvel écran
+  // avant de remplir, sinon la saisie part dans l'ancien champ.
+  await expect(page.getByRole("heading", { name: "Mot de passe oublié" })).toBeVisible();
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByRole("button", { name: "Envoyer le lien" }).click();
 
