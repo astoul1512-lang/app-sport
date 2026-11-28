@@ -1,0 +1,47 @@
+name: Diagnostic du jeton Claude
+
+# Workflow temporaire, à supprimer une fois la revue Claude confirmée fonctionnelle.
+# Déclenchable à la main pour isoler la cause d'un échec de la revue automatique,
+# sans ouvrir de pull request à chaque essai.
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      # N'affiche jamais le jeton : seulement sa forme, de quoi distinguer
+      # « secret absent », « copie tronquée » et « jeton bien formé mais refusé ».
+      - name: Forme du secret
+        env:
+          JETON: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$JETON" ]; then
+            echo "Secret CLAUDE_CODE_OAUTH_TOKEN : ABSENT"
+            exit 0
+          fi
+          echo "longueur   : ${#JETON} caractères (attendu : environ 108)"
+          case "$JETON" in
+            sk-ant-oat01-*) echo "préfixe    : correct (sk-ant-oat01-)" ;;
+            *)              echo "préfixe    : INCORRECT" ;;
+          esac
+          case "$JETON" in
+            *[![:print:]]*) echo "caractères : INVISIBLES DÉTECTÉS (copie polluée)" ;;
+            *)              echo "caractères : tous imprimables" ;;
+          esac
+
+      - name: Appel minimal à Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: "Réponds uniquement par le mot OK."
+          show_full_output: true
+          claude_args: "--max-turns 1"
