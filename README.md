@@ -25,20 +25,41 @@ npm install -g @anthropic-ai/claude-code
 gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 ```
 
-Si `brew` n'existe pas, pas besoin de l'installer : `nvm` suffit.
+Si `brew` n'existe pas, inutile de l'installer : ce chemin ne demande aucun droit administrateur. C'est celui qui a été suivi sur le Mac d'Adrien.
 
 ```bash
-# Node 22 via nvm, et on le fige comme version par défaut
+# 1. nvm, s'il n'est pas déjà là (sinon, passer directement à l'étape 2)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+
+# 2. charger nvm à chaque ouverture du Terminal, et figer Node 22
+cat >> ~/.zshrc <<'EOF'
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+command -v nvm >/dev/null && nvm use default --silent
+EOF
+source ~/.zshrc
 nvm install 22 && nvm alias default 22
+
+# 3. pnpm et Claude Code
 npm install -g pnpm @anthropic-ai/claude-code
-# gh : téléchargement direct dans ~/.local/bin (aucun mot de passe requis)
-# https://github.com/cli/cli/releases — archive macOS correspondant à ta puce
+
+# 4. gh, téléchargé dans ~/.local/bin (pas de sudo)
+#    remplacer macOS_amd64 par macOS_arm64 sur un Mac Apple Silicon
+GH_VERSION=$(curl -s https://api.github.com/repos/cli/cli/releases/latest | sed -nE 's/.*"tag_name": *"v?([^"]+)".*/\1/p')
+curl -sL -o /tmp/gh.zip "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_macOS_amd64.zip"
+unzip -q -o /tmp/gh.zip -d /tmp
+mkdir -p ~/.local/bin && cp /tmp/gh_*/bin/gh ~/.local/bin/gh && chmod +x ~/.local/bin/gh
+grep -q '.local/bin' ~/.zshrc || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+
+# 5. connexion GitHub
 gh auth login --hostname github.com --git-protocol https --web --scopes workflow
 ```
 
-Deux pièges rencontrés :
+Trois pièges rencontrés :
 
-- `nvm` doit être chargé dans `~/.zshrc`, sinon le Terminal repart sur une autre version de Node que celle de la CI.
+- `nvm` doit être **chargé dans `~/.zshrc`** (étape 2), sinon chaque nouvelle fenêtre de Terminal repart sur une autre version de Node que celle de la CI, et `nvm: command not found` à la première commande.
+- `~/.local/bin` doit être **dans le `PATH`**, sinon `gh: command not found` juste après l'installation.
 - Le `--scopes workflow` est indispensable : sans lui, GitHub refuse l'envoi des fichiers `.github/workflows/`.
 
 ## 3. Mettre le kit dans le dépôt
