@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "db:types": "supabase gen types typescript --project-id tgmsumtwkyjotzqsxgjn --schema public > src/lib/database.types.ts && prettier --write src/lib/database.types.ts",
     "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test"
   },
   "dependencies": {

@@ -5,7 +5,17 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
-  { ignores: ["dist", "dev-dist", "coverage", "playwright-report", "test-results"] },
+  {
+    ignores: [
+      "dist",
+      "dev-dist",
+      "coverage",
+      "playwright-report",
+      "test-results",
+      // Généré par `pnpm db:types`, jamais édité à la main.
+      "src/lib/database.types.ts",
+    ],
+  },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

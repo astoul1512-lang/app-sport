@@ -1,0 +1,467 @@
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1";
+  };
+  public: {
+    Tables: {
+      exercises: {
+        Row: {
+          animation_key: string;
+          contraindications: string[];
+          cues: string[];
+          equipment: string[];
+          id: string;
+          mode: string;
+          name: string;
+          primary_zones: string[];
+          progression_group: string;
+          progression_level: number;
+          rep_range: unknown;
+          secondary_zones: string[];
+        };
+        Insert: {
+          animation_key: string;
+          contraindications?: string[];
+          cues?: string[];
+          equipment?: string[];
+          id: string;
+          mode: string;
+          name: string;
+          primary_zones: string[];
+          progression_group: string;
+          progression_level: number;
+          rep_range?: unknown;
+          secondary_zones?: string[];
+        };
+        Update: {
+          animation_key?: string;
+          contraindications?: string[];
+          cues?: string[];
+          equipment?: string[];
+          id?: string;
+          mode?: string;
+          name?: string;
+          primary_zones?: string[];
+          progression_group?: string;
+          progression_level?: number;
+          rep_range?: unknown;
+          secondary_zones?: string[];
+        };
+        Relationships: [];
+      };
+      measurements: {
+        Row: {
+          arm_cm: number | null;
+          chest_cm: number | null;
+          created_at: string;
+          hips_cm: number | null;
+          id: string;
+          measured_on: string;
+          thigh_cm: number | null;
+          user_id: string;
+          waist_cm: number | null;
+          weight_kg: number | null;
+        };
+        Insert: {
+          arm_cm?: number | null;
+          chest_cm?: number | null;
+          created_at?: string;
+          hips_cm?: number | null;
+          id?: string;
+          measured_on?: string;
+          thigh_cm?: number | null;
+          user_id: string;
+          waist_cm?: number | null;
+          weight_kg?: number | null;
+        };
+        Update: {
+          arm_cm?: number | null;
+          chest_cm?: number | null;
+          created_at?: string;
+          hips_cm?: number | null;
+          id?: string;
+          measured_on?: string;
+          thigh_cm?: number | null;
+          user_id?: string;
+          waist_cm?: number | null;
+          weight_kg?: number | null;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          availability: Json;
+          birth_year: number | null;
+          consented_at: string | null;
+          created_at: string;
+          display_name: string | null;
+          equipment: string[];
+          health_screening: Json;
+          height_cm: number | null;
+          level: string | null;
+          limitations: string | null;
+          onboarding_completed_at: string | null;
+          priority_zones: string[];
+          settings: Json;
+          sex: string | null;
+          silhouette_goal: number | null;
+          silhouette_now: number | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          availability?: Json;
+          birth_year?: number | null;
+          consented_at?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          equipment?: string[];
+          health_screening?: Json;
+          height_cm?: number | null;
+          level?: string | null;
+          limitations?: string | null;
+          onboarding_completed_at?: string | null;
+          priority_zones?: string[];
+          settings?: Json;
+          sex?: string | null;
+          silhouette_goal?: number | null;
+          silhouette_now?: number | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          availability?: Json;
+          birth_year?: number | null;
+          consented_at?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          equipment?: string[];
+          health_screening?: Json;
+          height_cm?: number | null;
+          level?: string | null;
+          limitations?: string | null;
+          onboarding_completed_at?: string | null;
+          priority_zones?: string[];
+          settings?: Json;
+          sex?: string | null;
+          silhouette_goal?: number | null;
+          silhouette_now?: number | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      programs: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          params: Json;
+          plan: Json;
+          starts_on: string;
+          user_id: string;
+          weeks: number;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          params: Json;
+          plan: Json;
+          starts_on: string;
+          user_id: string;
+          weeks?: number;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          params?: Json;
+          plan?: Json;
+          starts_on?: string;
+          user_id?: string;
+          weeks?: number;
+        };
+        Relationships: [];
+      };
+      runs: {
+        Row: {
+          avg_pace_s_per_km: number | null;
+          distance_m: number;
+          moving_time_s: number;
+          route: Json | null;
+          session_id: string;
+          splits: Json;
+          user_id: string;
+        };
+        Insert: {
+          avg_pace_s_per_km?: number | null;
+          distance_m: number;
+          moving_time_s: number;
+          route?: Json | null;
+          session_id: string;
+          splits?: Json;
+          user_id: string;
+        };
+        Update: {
+          avg_pace_s_per_km?: number | null;
+          distance_m?: number;
+          moving_time_s?: number;
+          route?: Json | null;
+          session_id?: string;
+          splits?: Json;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "runs_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sessions: {
+        Row: {
+          activity_type: string | null;
+          completed_at: string | null;
+          created_at: string;
+          duration_s: number | null;
+          id: string;
+          kind: string;
+          notes: string | null;
+          planned_on: string | null;
+          program_id: string | null;
+          rpe: number | null;
+          started_at: string | null;
+          title: string;
+          user_id: string;
+        };
+        Insert: {
+          activity_type?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          duration_s?: number | null;
+          id?: string;
+          kind: string;
+          notes?: string | null;
+          planned_on?: string | null;
+          program_id?: string | null;
+          rpe?: number | null;
+          started_at?: string | null;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          activity_type?: string | null;
+          completed_at?: string | null;
+          created_at?: string;
+          duration_s?: number | null;
+          id?: string;
+          kind?: string;
+          notes?: string | null;
+          planned_on?: string | null;
+          program_id?: string | null;
+          rpe?: number | null;
+          started_at?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sessions_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      set_logs: {
+        Row: {
+          created_at: string;
+          exercise_id: string;
+          id: string;
+          reps: number | null;
+          rir: number | null;
+          seconds: number | null;
+          session_id: string;
+          set_index: number;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          exercise_id: string;
+          id?: string;
+          reps?: number | null;
+          rir?: number | null;
+          seconds?: number | null;
+          session_id: string;
+          set_index: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          exercise_id?: string;
+          id?: string;
+          reps?: number | null;
+          rir?: number | null;
+          seconds?: number | null;
+          session_id?: string;
+          set_index?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "set_logs_exercise_id_fkey";
+            columns: ["exercise_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "set_logs_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      delete_account: { Args: never; Returns: undefined };
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
+  };
+};
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;
