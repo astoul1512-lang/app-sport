@@ -14,8 +14,9 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
+      # write, et non read : sans ça Claude ne peut pas déposer ses commentaires.
+      pull-requests: write
+      issues: write
       id-token: write
     steps:
       - uses: actions/checkout@v6
@@ -24,7 +25,38 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: "https://github.com/anthropics/claude-code.git"
-          plugins: "code-review@claude-code-plugins"
-          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
+          prompt: |
+            DÉPÔT : ${{ github.repository }}
+            PULL REQUEST : ${{ github.event.pull_request.number }}
+
+            Tu relis cette pull request d'App Sport avec un regard neuf : tu n'as pas
+            écrit ce code et tu ne le défends pas. La branche est déjà récupérée dans
+            le dossier courant.
+
+            Lis d'abord CLAUDE.md, docs/SPEC.md et docs/ARCHITECTURE.md, puis
+            `gh pr diff` pour le diff.
+
+            Vérifie, dans cet ordre :
+            - Sécurité : secret ou clé `service_role` dans le code, table sans RLS ou
+              politique trop large, données d'un utilisateur lisibles par un autre.
+            - Justesse : le code fait-il ce que la spec demande (paramètres chiffrés,
+              règles de progression, calculs RFM/WHtR) ? Cas limites : hors connexion,
+              permission GPS refusée, son bloqué avant le premier tap, écran verrouillé,
+              onglet en arrière-plan.
+            - Tests : la logique de `src/domain` modifiée est-elle couverte ? Les tests
+              vérifient-ils un comportement, pas une implémentation ?
+            - Données : schéma modifié autrement que par une nouvelle migration ?
+              Perte possible de données locales non synchronisées ?
+            - Accessibilité et mobile : cibles ≥ 44 px, `aria-label` sur les icônes,
+              rendu à 390 px de large.
+            - Simplicité : code mort, duplication, dépendance ajoutée sans raison.
+
+            Ne signale que ce que tu as vérifié dans le code. Pas de remarque de style
+            déjà couverte par Prettier ou ESLint. Écris en français.
+
+            Dépose un commentaire de synthèse avec `gh pr comment`, en trois sections :
+            Bloquant, À améliorer, OK. Pour les problèmes situés sur une ligne précise,
+            utilise `mcp__github_inline_comment__create_inline_comment` avec
+            `confirmed: true`. Ne rends pas la revue sous forme de message : seuls les
+            commentaires GitHub comptent.
+          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"'
