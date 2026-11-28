@@ -12,20 +12,20 @@ Maquette des écrans : https://claude.ai/artifact/UBF6eRMviJv5jzztcpPPxk
 
 ## Repères chiffrés (paramètres du moteur)
 
-| Paramètre | Valeur par défaut | Source |
-| --- | --- | --- |
-| Activité aérobie hebdo | 150-300 min modérée ou 75-150 min intense | OMS 2020 |
-| Renforcement | ≥ 2 jours/semaine, chaque grand groupe ≥ 2×/semaine | OMS 2020, ACSM 2026 |
-| Volume | ~10 séries/groupe/semaine (débutant 6-10, intermédiaire 10-15) | ACSM 2026, Pelland 2024 |
-| Séries indirectes | comptent pour 0,5 (méthode « fractionnaire ») | Pelland 2024 |
-| Effort | 1 à 3 répétitions en réserve (RIR) | Robinson 2024 |
-| Répétitions | 8-20 débutant, 6-30 selon variante | Lopez 2021 |
-| Repos entre séries | 60-120 s | pratique |
-| Zones prioritaires | +30 à 50 % de séries | choix produit |
-| Semaine allégée | toutes les 4-6 semaines, volume −33 % | pratique |
-| Course | ~80 % du temps en allure facile, 1 fractionné/semaine max | Oliveira 2024 |
-| Hausse du volume course | alerte au-delà de +30 %/semaine | Nielsen 2014 |
-| Débutant course | marche/course 9-12 semaines, 3 sorties/semaine | Couch-to-5k |
+| Paramètre               | Valeur par défaut                                              | Source                  |
+| ----------------------- | -------------------------------------------------------------- | ----------------------- |
+| Activité aérobie hebdo  | 150-300 min modérée ou 75-150 min intense                      | OMS 2020                |
+| Renforcement            | ≥ 2 jours/semaine, chaque grand groupe ≥ 2×/semaine            | OMS 2020, ACSM 2026     |
+| Volume                  | ~10 séries/groupe/semaine (débutant 6-10, intermédiaire 10-15) | ACSM 2026, Pelland 2024 |
+| Séries indirectes       | comptent pour 0,5 (méthode « fractionnaire »)                  | Pelland 2024            |
+| Effort                  | 1 à 3 répétitions en réserve (RIR)                             | Robinson 2024           |
+| Répétitions             | 8-20 débutant, 6-30 selon variante                             | Lopez 2021              |
+| Repos entre séries      | 60-120 s                                                       | pratique                |
+| Zones prioritaires      | +30 à 50 % de séries                                           | choix produit           |
+| Semaine allégée         | toutes les 4-6 semaines, volume −33 %                          | pratique                |
+| Course                  | ~80 % du temps en allure facile, 1 fractionné/semaine max      | Oliveira 2024           |
+| Hausse du volume course | alerte au-delà de +30 %/semaine                                | Nielsen 2014            |
+| Débutant course         | marche/course 9-12 semaines, 3 sorties/semaine                 | Couch-to-5k             |
 
 ## Règles de progression (renforcement)
 

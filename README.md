@@ -124,11 +124,11 @@ Ensuite, un lot à la fois : « On attaque le lot 1 ».
 
 ## Comment le contrôle qualité fonctionne
 
-| Moment | Qui vérifie | Ce qui est vérifié |
-| --- | --- | --- |
-| À chaque fichier écrit | Hook Prettier | Mise en forme |
-| Avant que Claude rende la main | Hook `pnpm check` | Lint, types, tests unitaires |
-| Avant la PR | Agent `code-reviewer` | Sécurité, conformité à la spec, tests, mobile |
-| À chaque PR | CI GitHub | Lint, types, tests, build, tests mobiles, secrets |
-| À chaque PR | Revue Claude sur GitHub | Commentaires ligne par ligne |
-| Avant la fusion | Toi | Essai sur téléphone, migration appliquée |
+| Moment                         | Qui vérifie             | Ce qui est vérifié                                |
+| ------------------------------ | ----------------------- | ------------------------------------------------- |
+| À chaque fichier écrit         | Hook Prettier           | Mise en forme                                     |
+| Avant que Claude rende la main | Hook `pnpm check`       | Lint, types, tests unitaires                      |
+| Avant la PR                    | Agent `code-reviewer`   | Sécurité, conformité à la spec, tests, mobile     |
+| À chaque PR                    | CI GitHub               | Lint, types, tests, build, tests mobiles, secrets |
+| À chaque PR                    | Revue Claude sur GitHub | Commentaires ligne par ligne                      |
+| Avant la fusion                | Toi                     | Essai sur téléphone, migration appliquée          |
