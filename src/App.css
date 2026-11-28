@@ -123,9 +123,11 @@
 
 .champ__oeil {
   position: absolute;
-  right: 4px;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
   border: none;
   background: none;
   color: var(--texte-secondaire);

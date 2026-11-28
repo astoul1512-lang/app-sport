@@ -1,3 +1,4 @@
+import type { Session } from "@supabase/supabase-js";
 import { resolveDestination, type Destination } from "../../domain/navigation";
 
 export const DESTINATION_PATHS: Record<Destination, string> = {
@@ -7,7 +8,7 @@ export const DESTINATION_PATHS: Record<Destination, string> = {
 };
 
 export function currentDestination(
-  session: unknown,
+  session: Session | null,
   onboardingCompletedAt: string | null | undefined,
 ): Destination {
   return resolveDestination({

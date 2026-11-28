@@ -20,9 +20,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq("user_id", userId)
       .maybeSingle();
     if (error) {
-      // Hors connexion ou erreur passagère : on considère le profil absent,
-      // les gardes renverront vers l'onboarding plutôt que de bloquer l'app.
-      setProfile({ loaded: true, row: null });
+      // Hors connexion ou erreur passagère : on garde le dernier profil connu
+      // pour ne pas renvoyer un utilisateur déjà onboardé vers l'onboarding
+      // (spec compte §1 : l'app doit fonctionner hors connexion avec une session).
+      setProfile((previous) => ({ loaded: true, row: previous.row }));
       return;
     }
     setProfile({ loaded: true, row: data });

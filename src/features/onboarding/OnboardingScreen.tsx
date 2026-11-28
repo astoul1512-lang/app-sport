@@ -88,28 +88,31 @@ export function OnboardingScreen() {
     const answeredHealth = Object.fromEntries(
       HEALTH_KEYS.filter((key) => health[key] !== null).map((key) => [key, health[key]]),
     );
-    const { error: profileError } = await supabase.from("profiles").upsert({
+    // Les mesures d'abord : si l'enregistrement du profil échouait après,
+    // l'onboarding resterait accessible et rien ne serait perdu. L'inverse
+    // marquerait l'onboarding terminé en ayant perdu poids et tour de taille.
+    const { error: measurementError } = await supabase.from("measurements").insert({
       user_id: userId,
-      display_name: basics.displayName.trim(),
-      sex: basics.sex,
-      birth_year: parseNumber(basics.birthYear),
-      height_cm: parseNumber(basics.heightCm),
-      silhouette_now: silhouetteNow,
-      silhouette_goal: silhouetteGoal,
-      priority_zones: zones,
-      availability: { days, duration_min: duration },
-      equipment,
-      limitations: pains.trim() === "" ? null : pains.trim(),
-      health_screening: answeredHealth,
-      level,
-      onboarding_completed_at: new Date().toISOString(),
+      weight_kg: parseNumber(basics.weightKg),
+      waist_cm: parseNumber(basics.waistCm),
     });
-    const { error: measurementError } = profileError
-      ? { error: profileError }
-      : await supabase.from("measurements").insert({
+    const { error: profileError } = measurementError
+      ? { error: measurementError }
+      : await supabase.from("profiles").upsert({
           user_id: userId,
-          weight_kg: parseNumber(basics.weightKg),
-          waist_cm: parseNumber(basics.waistCm),
+          display_name: basics.displayName.trim(),
+          sex: basics.sex,
+          birth_year: parseNumber(basics.birthYear),
+          height_cm: parseNumber(basics.heightCm),
+          silhouette_now: silhouetteNow,
+          silhouette_goal: silhouetteGoal,
+          priority_zones: zones,
+          availability: { days, duration_min: duration },
+          equipment,
+          limitations: pains.trim() === "" ? null : pains.trim(),
+          health_screening: answeredHealth,
+          level,
+          onboarding_completed_at: new Date().toISOString(),
         });
 
     if (profileError || measurementError) {
