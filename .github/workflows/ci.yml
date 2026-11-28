@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # ne tourne qu'une fois le projet initialisé (lot 0)
+    if: hashFiles('package.json') != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint, types et tests unitaires
+        run: pnpm check
+      - name: Build
+        run: pnpm build
+      - name: Tests de bout en bout (mobile)
+        run: |
+          pnpm exec playwright install --with-deps chromium webkit
+          pnpm test:e2e
+      - name: Secrets dans le code ?
+        run: |
+          if git grep -nE "service_role|sb_secret_|SUPABASE_SERVICE" -- ':!*.md' ':!.github/**'; then
+            echo "Clé secrète détectée dans le code" && exit 1
+          fi
