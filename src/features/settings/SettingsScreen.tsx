@@ -180,7 +180,11 @@ function PlanningSection() {
           {error}
         </p>
       )}
-      {saved && <p role="status">{t.planningSection.enregistre}</p>}
+      {saved && (
+        <p role="status">
+          {t.planningSection.enregistre} {t.planningSection.semaineProchaine}
+        </p>
+      )}
       <button className="bouton bouton--secondaire" type="button" onClick={() => void save()}>
         {fr.commun.enregistrer}
       </button>

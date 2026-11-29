@@ -42,17 +42,33 @@ function completedMinutes(rows: SessionRow[]): number {
     .reduce((sum, r) => sum + (r.duration_s ?? 0) / 60, 0);
 }
 
+function zonesOfRow(row: SessionRow): Zone[] {
+  if (row.focus !== null && row.focus in FOCUS_ZONES) {
+    return FOCUS_ZONES[row.focus as Exclude<Focus, "auto">];
+  }
+  return [];
+}
+
 // Zones sollicitées dans les dernières 48 h, d'après le ciblage des séances faites.
 function workedZonesLast48h(rows: SessionRow[]): Zone[] {
   const limit = Date.now() - 48 * 60 * 60 * 1000;
   const zones = new Set<Zone>();
   for (const row of rows) {
     if (row.completed_at === null || Date.parse(row.completed_at) < limit) continue;
-    if (row.focus !== null && row.focus in FOCUS_ZONES) {
-      for (const zone of FOCUS_ZONES[row.focus as Exclude<Focus, "auto">]) zones.add(zone);
-    }
+    for (const zone of zonesOfRow(row)) zones.add(zone);
   }
   return [...zones];
+}
+
+// Combien de fois chaque zone est travaillée cette semaine (séances faites
+// et encore prévues) : « selon mon programme » vise les moins servies.
+function setsByZoneFromRows(rows: SessionRow[]): Partial<Record<Zone, number>> {
+  const counts: Partial<Record<Zone, number>> = {};
+  for (const row of rows) {
+    if (row.skipped_at !== null) continue;
+    for (const zone of zonesOfRow(row)) counts[zone] = (counts[zone] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export function AddSessionScreen() {
@@ -90,7 +106,10 @@ export function AddSessionScreen() {
 
   const zones: Zone[] =
     focus === "auto"
-      ? pickFocusZones({ setsByZone: {}, workedLast48h: workedZonesLast48h(weekRows) })
+      ? pickFocusZones({
+          setsByZone: setsByZoneFromRows(weekRows),
+          workedLast48h: workedZonesLast48h(weekRows),
+        })
       : FOCUS_ZONES[focus];
 
   const newMinutes =

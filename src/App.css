@@ -654,6 +654,13 @@
   stroke-dasharray: 3 3;
 }
 
+/* Zone de toucher élargie, invisible mais cliquable. */
+.carte-corps__zone .carte-corps__toucher {
+  fill: transparent;
+  opacity: 1;
+  stroke: none;
+}
+
 .carte-corps__zone:focus-visible {
   outline: 2px solid var(--effort);
 }
@@ -662,6 +669,12 @@
   opacity: 0.5;
   stroke: var(--effort);
   stroke-dasharray: none;
+}
+
+.carte-corps__zone--active .carte-corps__toucher {
+  fill: transparent;
+  opacity: 1;
+  stroke: none;
 }
 
 .carte-corps__zone[aria-disabled="true"] {

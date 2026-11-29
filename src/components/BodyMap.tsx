@@ -92,6 +92,18 @@ function ZoneToggle({
       onKeyDown={onKeyDown}
     >
       {shapes.map((s, index) => (
+        // La zone de toucher invisible garantit ≥ 44 px rendus (figure de
+        // 170 px de large → 16 unités de viewBox ≈ 45 px de diamètre).
+        <ellipse
+          key={`hit-${index}`}
+          className="carte-corps__toucher"
+          cx={s.cx}
+          cy={s.cy}
+          rx={Math.max(s.rx, 16)}
+          ry={Math.max(s.ry, 16)}
+        />
+      ))}
+      {shapes.map((s, index) => (
         <ellipse key={index} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} />
       ))}
     </g>

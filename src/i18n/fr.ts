@@ -187,6 +187,7 @@ export const fr = {
     seanceDuJour: "Séance du jour",
     prochaineSeance: (jour: string) => `Prochaine séance : ${jour}`,
     aucuneSeance: "Rien de prévu cette semaine. Ajoute une séance ou règle ton planning.",
+    erreurChargement: "Impossible de charger ta semaine. Vérifie ta connexion et réessaie.",
     demarrer: "Démarrer",
     changerType: "Changer de type",
     deplacer: "Déplacer",
@@ -389,6 +390,8 @@ export const fr = {
     planningSection: {
       titre: "Planning de la semaine",
       enregistre: "Planning enregistré.",
+      semaineProchaine:
+        "La semaine en cours garde son programme : le changement s'applique à partir de lundi prochain.",
     },
     affichage: {
       titre: "Affichage",

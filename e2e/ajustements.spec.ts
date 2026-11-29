@@ -275,7 +275,7 @@ test("chaque onglet de la barre ouvre un écran", async ({ page }) => {
   await nav(page).getByRole("link", { name: "Progrès" }).click();
   await expect(page.getByRole("heading", { name: "Progrès" })).toBeVisible();
   await nav(page).getByRole("link", { name: "Profil" }).click();
-  await expect(page.getByRole("heading", { name: "Bonjour Adrien" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Profil" })).toBeVisible();
   await nav(page).getByRole("link", { name: "Accueil" }).click();
   await expect(page.getByRole("heading", { name: "Bonjour Adrien" })).toBeVisible();
 });

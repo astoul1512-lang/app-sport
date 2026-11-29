@@ -28,7 +28,13 @@ export function DeclareActivityScreen() {
     if (!session) return;
     setError(undefined);
     const parsedMinutes = Number(minutes.trim().replace(",", "."));
-    if (sport.trim() === "" || !Number.isFinite(parsedMinutes) || parsedMinutes <= 0 || !date) {
+    if (
+      sport.trim() === "" ||
+      !Number.isFinite(parsedMinutes) ||
+      parsedMinutes <= 0 ||
+      !date ||
+      date > isoDate(new Date()) // une activité déjà faite ne peut pas être future
+    ) {
       setError(t.champsRequis);
       return;
     }

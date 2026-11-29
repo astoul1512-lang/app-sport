@@ -42,6 +42,7 @@ export function HomeScreen() {
   const { session, profile } = useAuth();
 
   const [rows, setRows] = useState<SessionRow[]>();
+  const [loadError, setLoadError] = useState(false);
   const [message, setMessage] = useState<string>();
   const [moving, setMoving] = useState(false);
   // Les bulles d'aide s'affichent une fois, à l'arrivée depuis l'onboarding.
@@ -69,7 +70,11 @@ export function HomeScreen() {
         parseAvailability(availability),
         monday,
       );
-      if (!cancelled) setRows(result ?? []);
+      if (cancelled) return;
+      // null = erreur réseau : on l'affiche, plutôt que de faire croire
+      // à une semaine vide (« Rien de prévu »).
+      setLoadError(result === null);
+      if (result !== null) setRows(result);
     }
     void run();
     return () => {
@@ -154,123 +159,135 @@ export function HomeScreen() {
     <main className="ecran">
       <h1>{prenom ? t.bonjour(prenom) : t.bonjourSansPrenom}</h1>
 
-      <section className="reglages__section" aria-label={t.semaine}>
-        <h2>{t.semaine}</h2>
-        <div className="semaine">
-          {Array.from({ length: 7 }, (_, index) => {
-            const day = index + 1;
-            const status = dayStatus(day);
-            return (
-              <div
-                key={day}
-                className={`semaine__jour semaine__jour--${status}${
-                  day === todayNum ? " semaine__jour--aujourdhui" : ""
-                }`}
-              >
-                <span aria-hidden="true">{t.joursCourts[index]}</span>
-                <span className="visually-hidden">
-                  {fr.onboarding.etape4.joursListe[index]} : {t.statuts[status]}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {loadError && (
+        <p className="formulaire__erreur" role="alert">
+          {t.erreurChargement}
+        </p>
+      )}
 
-      <section className="seance-carte" aria-label={t.seanceDuJour}>
-        {rows === undefined ? (
-          <p role="status">{fr.commun.chargement}</p>
-        ) : next ? (
-          <>
-            <h2>{nextIsToday ? t.seanceDuJour : t.prochaineSeance(nextDayName ?? "")}</h2>
-            <p className="seance-carte__type">
-              {sessionTitle(next.kind)} · {Math.round((next.duration_s ?? 0) / 60)} min
-            </p>
-            {next.kind !== "run" && zoneLabels.length > 0 && (
-              <p className="champ__aide">{zoneLabels.join(" · ")}</p>
-            )}
-            {message && <p role="status">{message}</p>}
-            <div className="seance-carte__actions">
-              <button
-                className="bouton"
-                type="button"
-                onClick={() => setMessage(fr.commun.bientotDisponible)}
-              >
-                {t.demarrer}
-              </button>
-              <button
-                className="bouton bouton--secondaire"
-                type="button"
-                onClick={() => void changeKind()}
-              >
-                {t.changerType}
-              </button>
-              <button
-                className="bouton bouton--secondaire"
-                type="button"
-                onClick={() => setMoving(!moving)}
-              >
-                {t.deplacer}
-              </button>
-              <button
-                className="bouton bouton--secondaire"
-                type="button"
-                onClick={() => void skip()}
-              >
-                {t.passer}
-              </button>
+      {!loadError && (
+        <>
+          <section className="reglages__section" aria-label={t.semaine}>
+            <h2>{t.semaine}</h2>
+            <div className="semaine">
+              {Array.from({ length: 7 }, (_, index) => {
+                const day = index + 1;
+                const status = dayStatus(day);
+                return (
+                  <div
+                    key={day}
+                    className={`semaine__jour semaine__jour--${status}${
+                      day === todayNum ? " semaine__jour--aujourdhui" : ""
+                    }`}
+                  >
+                    <span aria-hidden="true">{t.joursCourts[index]}</span>
+                    <span className="visually-hidden">
+                      {fr.onboarding.etape4.joursListe[index]} : {t.statuts[status]}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-            {moving && (
-              <div className="champ">
-                <p className="champ__label">{t.deplacerVers}</p>
-                <div className="chips">
-                  {Array.from({ length: 7 }, (_, index) => index + 1)
-                    .filter((day) => {
-                      const date = dateForDay(monday, day);
-                      return date >= dateForDay(monday, todayNum) && date !== next.planned_on;
-                    })
-                    .map((day) => (
-                      <button
-                        key={day}
-                        type="button"
-                        className="chip"
-                        onClick={() => void moveTo(day)}
-                      >
-                        {fr.onboarding.etape4.joursListe[day - 1]}
-                      </button>
-                    ))}
+          </section>
+
+          <section className="seance-carte" aria-label={t.seanceDuJour}>
+            {rows === undefined ? (
+              <p role="status">{fr.commun.chargement}</p>
+            ) : next ? (
+              <>
+                <h2>{nextIsToday ? t.seanceDuJour : t.prochaineSeance(nextDayName ?? "")}</h2>
+                <p className="seance-carte__type">
+                  {sessionTitle(next.kind)} · {Math.round((next.duration_s ?? 0) / 60)} min
+                </p>
+                {next.kind !== "run" && zoneLabels.length > 0 && (
+                  <p className="champ__aide">{zoneLabels.join(" · ")}</p>
+                )}
+                {message && <p role="status">{message}</p>}
+                <div className="seance-carte__actions">
+                  <button
+                    className="bouton"
+                    type="button"
+                    onClick={() => setMessage(fr.commun.bientotDisponible)}
+                  >
+                    {t.demarrer}
+                  </button>
+                  <button
+                    className="bouton bouton--secondaire"
+                    type="button"
+                    onClick={() => void changeKind()}
+                  >
+                    {t.changerType}
+                  </button>
+                  <button
+                    className="bouton bouton--secondaire"
+                    type="button"
+                    onClick={() => setMoving(!moving)}
+                  >
+                    {t.deplacer}
+                  </button>
+                  <button
+                    className="bouton bouton--secondaire"
+                    type="button"
+                    onClick={() => void skip()}
+                  >
+                    {t.passer}
+                  </button>
                 </div>
-              </div>
+                {moving && (
+                  <div className="champ">
+                    <p className="champ__label">{t.deplacerVers}</p>
+                    <div className="chips">
+                      {Array.from({ length: 7 }, (_, index) => index + 1)
+                        .filter((day) => {
+                          const date = dateForDay(monday, day);
+                          return date >= dateForDay(monday, todayNum) && date !== next.planned_on;
+                        })
+                        .map((day) => (
+                          <button
+                            key={day}
+                            type="button"
+                            className="chip"
+                            onClick={() => void moveTo(day)}
+                          >
+                            {fr.onboarding.etape4.joursListe[day - 1]}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <h2>{t.seanceDuJour}</h2>
+                <p className="app__accroche">{t.aucuneSeance}</p>
+                {message && <p role="status">{message}</p>}
+              </>
             )}
-          </>
-        ) : (
-          <>
-            <h2>{t.seanceDuJour}</h2>
-            <p className="app__accroche">{t.aucuneSeance}</p>
-            {message && <p role="status">{message}</p>}
-          </>
-        )}
-      </section>
+          </section>
+        </>
+      )}
 
       <Link className="bouton" to="/ajouter-seance">
         {fr.commun.ajouterSeance}
       </Link>
 
-      <section className="reglages__section" aria-label={t.jauges.titre}>
-        <h2>{t.jauges.titre}</h2>
-        <Gauge
-          label={t.jauges.renfo}
-          detail={t.jauges.renfoDetail(gauges.strengthSessions, STRENGTH_TARGET_SESSIONS)}
-          value={gauges.strengthSessions}
-          target={STRENGTH_TARGET_SESSIONS}
-        />
-        <Gauge
-          label={t.jauges.cardio}
-          detail={t.jauges.cardioDetail(gauges.cardioMinutes, CARDIO_TARGET_MINUTES)}
-          value={gauges.cardioMinutes}
-          target={CARDIO_TARGET_MINUTES}
-        />
-      </section>
+      {!loadError && (
+        <section className="reglages__section" aria-label={t.jauges.titre}>
+          <h2>{t.jauges.titre}</h2>
+          <Gauge
+            label={t.jauges.renfo}
+            detail={t.jauges.renfoDetail(gauges.strengthSessions, STRENGTH_TARGET_SESSIONS)}
+            value={gauges.strengthSessions}
+            target={STRENGTH_TARGET_SESSIONS}
+          />
+          <Gauge
+            label={t.jauges.cardio}
+            detail={t.jauges.cardioDetail(gauges.cardioMinutes, CARDIO_TARGET_MINUTES)}
+            value={gauges.cardioMinutes}
+            target={CARDIO_TARGET_MINUTES}
+          />
+        </section>
+      )}
 
       {aideStep !== undefined && t.aide.etapes[aideStep] && (
         <div className="aide" role="dialog" aria-label={t.aide.etapes[aideStep].titre}>

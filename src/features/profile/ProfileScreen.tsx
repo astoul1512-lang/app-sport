@@ -39,11 +39,7 @@ export function ProfileScreen() {
 
   return (
     <main className="ecran">
-      <h1>
-        {profile?.display_name?.trim()
-          ? fr.accueil.bonjour(profile.display_name.trim())
-          : fr.profilOnglet.titre}
-      </h1>
+      <h1>{fr.profilOnglet.titre}</h1>
 
       <section className="reglages__section">
         <h2>{fr.profilOnglet.objectif}</h2>

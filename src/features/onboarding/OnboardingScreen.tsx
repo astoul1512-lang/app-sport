@@ -79,6 +79,12 @@ export function OnboardingScreen() {
       };
   const level = deriveLevel(parsedTests);
   const healthAlert = HEALTH_KEYS.some((key) => health[key] === true);
+  // « Ton programme : 3 séances maison et 2 sorties course par semaine. »
+  const programmePhrase = fr.silhouette.programme(
+    slots.filter((s) => s.type === "strength").length,
+    slots.filter((s) => s.type === "run").length,
+    slots.filter((s) => s.type === "any").length,
+  );
 
   function nextFromBasics() {
     const result = validateProfileBasics({
@@ -167,7 +173,19 @@ export function OnboardingScreen() {
         aria-valuemax={TOTAL_STEPS}
         aria-label={t.titre}
       >
-        <div className="progression__barre" style={{ width: `${(step / TOTAL_STEPS) * 100}%` }} />
+        {/* L'étape 2 a 5 sous-écrans : la barre avance aussi entre eux. */}
+        <div
+          className="progression__barre"
+          style={{
+            width: `${
+              ((step === 2
+                ? 1 + (GOAL_SUB_STEPS.indexOf(goalSub) + 1) / GOAL_SUB_STEPS.length
+                : step) /
+                TOTAL_STEPS) *
+              100
+            }%`,
+          }}
+        />
       </div>
 
       {step === 1 && (
@@ -182,7 +200,7 @@ export function OnboardingScreen() {
           />
           <fieldset className="champ champ--fieldset">
             <legend className="champ__label">{t.etape1.sexe}</legend>
-            <div className="chips">
+            <div className="chips" role="radiogroup" aria-label={t.etape1.sexe}>
               <Chip
                 checked={basics.sex === "male"}
                 onToggle={() => setBasics({ ...basics, sex: "male" })}
@@ -355,6 +373,7 @@ export function OnboardingScreen() {
           <h1>{t.etape4.titre}</h1>
           <p className="app__accroche">{fr.planning.consigne}</p>
           <PlanningEditor slots={slots} onChange={setSlots} />
+          {programmePhrase && <p role="status">{programmePhrase}</p>}
           <fieldset className="champ champ--fieldset">
             <legend className="champ__label">{t.etape4.materiel}</legend>
             <div className="chips">
