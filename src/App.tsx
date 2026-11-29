@@ -15,6 +15,14 @@ import { ResetPasswordScreen } from "./features/auth/ResetPasswordScreen";
 import { OnboardingScreen } from "./features/onboarding/OnboardingScreen";
 import { HomeScreen } from "./features/home/HomeScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
+import { AppLayout } from "./features/shell/AppLayout";
+import { SessionsScreen } from "./features/sessions/SessionsScreen";
+import { AddSessionScreen } from "./features/sessions/AddSessionScreen";
+import { DeclareActivityScreen } from "./features/sessions/DeclareActivityScreen";
+import { RunScreen } from "./features/run/RunScreen";
+import { ProgressScreen } from "./features/progress/ProgressScreen";
+import { ProfileScreen } from "./features/profile/ProfileScreen";
+import { EditProfileScreen } from "./features/profile/EditProfileScreen";
 import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
 import { TermsScreen } from "./features/legal/TermsScreen";
 import "./App.css";
@@ -75,8 +83,17 @@ export function App() {
           </Route>
 
           <Route element={<GuardedRoutes allow="home" />}>
-            <Route path="/accueil" element={<HomeScreen />} />
-            <Route path="/reglages" element={<SettingsScreen />} />
+            <Route element={<AppLayout />}>
+              <Route path="/accueil" element={<HomeScreen />} />
+              <Route path="/seances" element={<SessionsScreen />} />
+              <Route path="/courir" element={<RunScreen />} />
+              <Route path="/progres" element={<ProgressScreen />} />
+              <Route path="/profil" element={<ProfileScreen />} />
+              <Route path="/profil/modifier" element={<EditProfileScreen />} />
+              <Route path="/ajouter-seance" element={<AddSessionScreen />} />
+              <Route path="/declarer-activite" element={<DeclareActivityScreen />} />
+              <Route path="/reglages" element={<SettingsScreen />} />
+            </Route>
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

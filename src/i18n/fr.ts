@@ -1,3 +1,16 @@
+import type { GoalSummary } from "../domain/silhouette";
+
+// Verbes du résumé de silhouette, déclinés selon la force de l'écart.
+const VERBES_ECART = {
+  "fat-down": { strong: "perdre du gras", light: "perdre un peu de gras" },
+  "fat-up": { strong: "reprendre du poids", light: "reprendre un peu de poids" },
+  "muscle-up": { strong: "prendre du muscle", light: "prendre un peu de muscle" },
+  "muscle-down": {
+    strong: "alléger le volume musculaire",
+    light: "alléger un peu le volume musculaire",
+  },
+} as const;
+
 export const fr = {
   app: {
     nom: "App Sport",
@@ -16,6 +29,9 @@ export const fr = {
     annuler: "Annuler",
     passerEtape: "Passer cette étape",
     erreurInattendue: "Une erreur est survenue. Réessaie dans un instant.",
+    ajouterSeance: "+ Ajouter une séance",
+    declarerActivite: "J'ai déjà fait une activité",
+    bientotDisponible: "Bientôt disponible",
   },
   champs: {
     email: "Email",
@@ -159,7 +175,211 @@ export const fr = {
   accueil: {
     bonjour: (prenom: string) => `Bonjour ${prenom}`,
     bonjourSansPrenom: "Bonjour",
-    aVenir: "Tes séances guidées arrivent au prochain lot. Ton profil est prêt.",
+    semaine: "Ta semaine",
+    joursCourts: ["L", "M", "M", "J", "V", "S", "D"],
+    statuts: {
+      done: "fait",
+      planned: "prévu",
+      missed: "manqué",
+      skipped: "passé",
+      rest: "repos",
+    },
+    seanceDuJour: "Séance du jour",
+    prochaineSeance: (jour: string) => `Prochaine séance : ${jour}`,
+    aucuneSeance: "Rien de prévu cette semaine. Ajoute une séance ou règle ton planning.",
+    erreurChargement: "Impossible de charger ta semaine. Vérifie ta connexion et réessaie.",
+    erreurAction: "Impossible d'enregistrer ce changement. Vérifie ta connexion et réessaie.",
+    demarrer: "Démarrer",
+    changerType: "Changer de type",
+    deplacer: "Déplacer",
+    deplacerVers: "Déplacer à quel jour ?",
+    passer: "Passer",
+    passee: "Pas de souci, on adapte la suite.",
+    jauges: {
+      titre: "Tes jauges de la semaine",
+      renfo: "Renforcement",
+      cardio: "Cardio",
+      renfoDetail: (fait: number, cible: number) =>
+        `${fait} séance${fait > 1 ? "s" : ""} sur ${cible}`,
+      cardioDetail: (min: number, cible: number) => `${min} min sur ${cible}`,
+    },
+    aide: {
+      etapes: [
+        {
+          titre: "Ta séance du jour",
+          corps: "Ta prochaine séance t'attend ici, avec son type, sa durée et ses zones.",
+        },
+        {
+          titre: "Ajoute une séance",
+          corps: "Envie d'en faire plus ? « + Ajouter une séance » complète ta semaine.",
+        },
+        {
+          titre: "Ton profil",
+          corps: "Objectif, silhouette et zones se modifient à tout moment dans l'onglet Profil.",
+        },
+      ],
+      suivant: "Suivant",
+      passer: "Passer l'aide",
+      fin: "C'est parti",
+    },
+  },
+  onglets: {
+    accueil: "Accueil",
+    seances: "Séances",
+    courir: "Courir",
+    progres: "Progrès",
+    profil: "Profil",
+  },
+  objectifs: {
+    "lose-fat": {
+      titre: "Perdre du gras",
+      detail: "Affiner la silhouette, réduire le tour de taille",
+    },
+    "gain-muscle": { titre: "Prendre du muscle", detail: "Plus de volume et de force" },
+    tone: { titre: "Me tonifier", detail: "Muscles plus visibles, sans prendre de volume" },
+    fitness: { titre: "Être en forme", detail: "Énergie, santé, régularité" },
+    "run-better": { titre: "Courir mieux", detail: "Courir plus longtemps ou plus vite" },
+  },
+  silhouette: {
+    masseGrasse: "Masse grasse",
+    muscle: "Muscle",
+    grasNiveaux: ["Très faible", "Faible", "Moyenne", "Élevée", "Très élevée"],
+    muscleNiveaux: ["Très peu", "Peu", "Moyen", "Développé", "Très développé"],
+    aujourdHui: "Aujourd'hui",
+    monObjectif: "Mon objectif",
+    apercu: "Silhouette dessinée",
+    reglageAujourdHui: "Règle ta silhouette d'aujourd'hui",
+    reglageObjectif: "Règle la silhouette que tu vises",
+    resumeTitre: "Ton cap",
+    resume: (s: GoalSummary): string => {
+      if (s.kind === "maintain") {
+        return "Tu veux garder ta silhouette actuelle et entretenir ta forme.";
+      }
+      if (s.kind === "single") {
+        return `Tu veux ${VERBES_ECART[s.change.target][s.change.strength]}.`;
+      }
+      const surtout = s.main.strength === "strong" ? "surtout " : "";
+      return `Tu veux ${surtout}${VERBES_ECART[s.main.target][s.main.strength]} et ${VERBES_ECART[s.secondary.target][s.secondary.strength]}.`;
+    },
+    programme: (maison: number, course: number, auChoix: number): string | undefined => {
+      const parts = [
+        maison > 0 && `${maison} séance${maison > 1 ? "s" : ""} maison`,
+        course > 0 && `${course} sortie${course > 1 ? "s" : ""} course`,
+        auChoix > 0 && `${auChoix} séance${auChoix > 1 ? "s" : ""} au choix`,
+      ].filter((p): p is string => typeof p === "string");
+      if (parts.length === 0) return undefined;
+      const liste =
+        parts.length > 1
+          ? `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`
+          : parts[0];
+      return `Ton programme : ${liste} par semaine.`;
+    },
+    prudence:
+      "C'est une direction, pas une promesse : le résultat dépend aussi de l'alimentation, du sommeil et de la régularité.",
+  },
+  carteCorps: {
+    face: "Face",
+    dos: "Dos",
+  },
+  objectifEtape: {
+    titre: "Ton objectif",
+    consigne: "Choisis ton objectif principal. Tu peux en ajouter un second.",
+    principal: "Principal",
+    secondaire: "Secondaire",
+  },
+  zonesEtape: {
+    titre: "Tes zones prioritaires",
+    consigne: "Touche 1 à 3 zones à muscler, sur la face ou le dos.",
+  },
+  planning: {
+    titre: "Ton planning",
+    consigne: "Pour chaque jour coché, choisis le type de séance et la durée.",
+    types: {
+      strength: "Maison sans matériel",
+      run: "Course",
+      any: "Au choix le jour même",
+    },
+    typesCourts: {
+      strength: "Maison",
+      run: "Course",
+      any: "Au choix",
+    },
+    duree: "Durée",
+  },
+  profilModifier: {
+    titre: "Modifier mon profil",
+    enregistre: "Profil enregistré.",
+  },
+  seanceAjout: {
+    titre: "Ajouter une séance",
+    typeTitre: "Quel type de séance ?",
+    duree: "Durée",
+    ciblage: "Ciblage",
+    ciblages: {
+      auto: "Selon mon programme (recommandé)",
+      upper: "Haut du corps",
+      lower: "Bas du corps",
+      core: "Abdos et gainage",
+      full: "Corps entier",
+      hiit: "Cardio (HIIT)",
+    },
+    intensite: "Intensité",
+    intensites: { douce: "Douce", normale: "Normale", intense: "Intense" },
+    apercu: "Aperçu",
+    apercuExercices: "La liste détaillée des exercices arrive avec les séances guidées.",
+    zonesTravaillees: "Zones travaillées",
+    demarrer: "Démarrer maintenant",
+    ajouterPlanning: "Ajouter au planning",
+    choisirJour: "Quel jour ?",
+    ajoutee: "Séance ajoutée au planning.",
+    alerteCharge:
+      "Ça fait nettement plus que la semaine dernière (plus de 30 %). Rien ne bloque, mais écoute-toi et garde une marge.",
+    courseTypes: {
+      easy: "Footing facile",
+      "walk-run": "Marche/course",
+      intervals: "Fractionné",
+      free: "Sortie libre",
+    },
+    objectif: "Objectif",
+    objectifDuree: "En durée",
+    objectifDistance: "En distance",
+    dureeMin: "Durée (minutes)",
+    distanceKm: "Distance (km)",
+  },
+  declarer: {
+    titre: "J'ai déjà fait une activité",
+    sport: "Sport",
+    sportExemple: "Exemple : vélo, foot, natation…",
+    date: "Date",
+    dureeMin: "Durée (minutes)",
+    effort: "Effort (1 à 10)",
+    champsRequis: "Renseigne le sport, la durée et la date.",
+    enregistree: "Activité enregistrée. Tes jauges sont à jour.",
+  },
+  seancesOnglet: {
+    titre: "Séances",
+    aVenir: "Les séances guidées arrivent bientôt.",
+    detail:
+      "En attendant, tu peux ajouter une séance à ton planning ou déclarer une activité déjà faite.",
+  },
+  courirOnglet: {
+    titre: "Courir",
+    aVenir: "La course avec GPS arrive bientôt.",
+    detail: "En attendant, tu peux planifier une sortie ou déclarer une course déjà faite.",
+  },
+  progresOnglet: {
+    titre: "Progrès",
+    aVenir: "Tes courbes et records arrivent bientôt.",
+    detail: "Chaque séance faite ou déclarée est déjà comptée dans tes jauges de la semaine.",
+  },
+  profilOnglet: {
+    titre: "Profil",
+    objectif: "Objectif",
+    sansObjectif: "Pas encore d'objectif choisi.",
+    silhouettes: "Ta silhouette",
+    zones: "Zones prioritaires",
+    sansZones: "Aucune zone choisie.",
+    modifier: "Modifier mon profil",
     reglages: "Réglages",
   },
   reglages: {
@@ -167,6 +387,12 @@ export const fr = {
     profil: {
       titre: "Profil",
       enregistre: "Profil enregistré.",
+    },
+    planningSection: {
+      titre: "Planning de la semaine",
+      enregistre: "Planning enregistré.",
+      semaineProchaine:
+        "La semaine en cours garde son programme : le changement s'applique à partir de lundi prochain.",
     },
     affichage: {
       titre: "Affichage",

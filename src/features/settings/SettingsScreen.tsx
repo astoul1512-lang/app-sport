@@ -8,6 +8,8 @@ import {
 } from "../../domain/auth-validation";
 import { fr } from "../../i18n/fr";
 import { PasswordField } from "../../components/PasswordField";
+import { PlanningEditor } from "../../components/PlanningEditor";
+import { parseAvailability, type DaySlot } from "../../domain/planning";
 import { siteUrl, supabase } from "../../lib/supabase";
 import { applyTheme, isTheme, type Theme } from "../../lib/theme";
 import { useAuth } from "../auth/auth-context";
@@ -20,6 +22,7 @@ export function SettingsScreen() {
     <main className="ecran">
       <h1>{t.titre}</h1>
       <ProfileSection />
+      <PlanningSection />
       <DisplaySection />
       <AccountSection />
       <PrivacySection />
@@ -136,6 +139,52 @@ function ProfileSection() {
         </p>
       )}
       {saved && <p role="status">{t.profil.enregistre}</p>}
+      <button className="bouton bouton--secondaire" type="button" onClick={() => void save()}>
+        {fr.commun.enregistrer}
+      </button>
+    </section>
+  );
+}
+
+function PlanningSection() {
+  const { profile, refreshProfile } = useAuth();
+  const [slots, setSlots] = useState<DaySlot[]>(() =>
+    parseAvailability(profile?.availability ?? null),
+  );
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string>();
+
+  async function save() {
+    if (!profile) return;
+    setSaved(false);
+    setError(undefined);
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ availability: slots })
+      .eq("user_id", profile.user_id);
+    if (updateError) {
+      setError(fr.commun.erreurInattendue);
+      return;
+    }
+    await refreshProfile();
+    setSaved(true);
+  }
+
+  return (
+    <section className="reglages__section">
+      <h2>{t.planningSection.titre}</h2>
+      <p className="champ__aide">{fr.planning.consigne}</p>
+      <PlanningEditor slots={slots} onChange={setSlots} />
+      {error && (
+        <p className="formulaire__erreur" role="alert">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p role="status">
+          {t.planningSection.enregistre} {t.planningSection.semaineProchaine}
+        </p>
+      )}
       <button className="bouton bouton--secondaire" type="button" onClick={() => void save()}>
         {fr.commun.enregistrer}
       </button>
