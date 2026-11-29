@@ -87,11 +87,11 @@ export function SessionScreen() {
   const unmountedRef = useRef(false);
   // Temps réellement passé : horloge murale moins les pauses.
   const wallStartRef = useRef(0);
-  const pausedAtRef = useRef<number>();
+  const pausedAtRef = useRef<number | undefined>(undefined);
   const pausedTotalRef = useRef(0);
   const actualSecondsRef = useRef(0);
   // Une fois la séance écrite en base, « Réessayer » ne la recrée pas.
-  const savedSessionIdRef = useRef<string>();
+  const savedSessionIdRef = useRef<string | undefined>(undefined);
 
   // Redirection si l'écran est ouvert sans séance (rechargement, lien direct).
   useEffect(() => {
