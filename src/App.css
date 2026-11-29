@@ -519,6 +519,130 @@
   color: var(--texte-secondaire);
 }
 
+/* Séance guidée */
+
+.seance {
+  align-items: center;
+  text-align: center;
+}
+
+.anneau {
+  position: relative;
+  width: 210px;
+}
+
+.anneau svg {
+  width: 100%;
+  transform: rotate(-90deg);
+}
+
+.anneau__fond {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 8;
+}
+
+.anneau__barre {
+  fill: none;
+  stroke: var(--effort);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.2s linear;
+}
+
+.anneau__barre--repos {
+  stroke: var(--repos);
+}
+
+.anneau__temps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+  font-size: 3.2rem;
+  font-weight: 700;
+}
+
+.seance__exercice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.seance__exercice h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.figure-exo {
+  width: 210px;
+}
+
+.figure-exo circle,
+.figure-exo path {
+  fill: none;
+  stroke: var(--texte);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure-exo__pose--a {
+  animation: pose-fondu-a 1.1s ease-in-out infinite alternate;
+}
+
+.figure-exo__pose--b {
+  animation: pose-fondu-b 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes pose-fondu-a {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pose-fondu-b {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.seance-liste {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.seance__log {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+}
+
+.seance__log-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 /* Cartes d'objectif */
 
 .cartes-objectif {
