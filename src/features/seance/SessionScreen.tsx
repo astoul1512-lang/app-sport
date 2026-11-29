@@ -145,11 +145,12 @@ export function SessionScreen() {
       sessionId = data.id;
     }
 
-    // Une ligne par série en répétitions : saisie de l'utilisateur,
-    // ou valeurs cibles par défaut (RIR 2) s'il n'a rien touché.
+    // Une ligne par série : répétitions saisies (ou cibles) pour les exercices
+    // en reps, durée tenue pour ceux en secondes. RIR par défaut selon
+    // l'intensité choisie (douce 3, normale 2, intense 1).
     const workSets = stepsRef.current
       .map((step, index) => ({ step, index }))
-      .filter(({ step }) => step.kind === "work" && step.reps !== undefined && step.exerciseId);
+      .filter(({ step }) => step.kind === "work" && step.exerciseId && step.phase !== "technique");
     const rows = workSets.map(({ step, index }, setNumber) => {
       const log = logsRef.current.find((l) => l.setIndex === index);
       return {
@@ -158,7 +159,8 @@ export function SessionScreen() {
         exercise_id: step.exerciseId as string,
         set_index: setNumber,
         reps: log?.reps ?? step.reps ?? null,
-        rir: log?.rir ?? 2,
+        seconds: step.reps === undefined ? Math.round(step.seconds) : null,
+        rir: log?.rir ?? generated.rirDefault,
       };
     });
     if (rows.length > 0) {
@@ -303,7 +305,7 @@ export function SessionScreen() {
               exerciseId: step.exerciseId,
               setIndex: index,
               reps: step.reps ?? 0,
-              rir: 2,
+              rir: generated?.rirDefault ?? 2,
               ...patch,
             },
           ],
@@ -484,7 +486,7 @@ export function SessionScreen() {
                     <button
                       key={rir}
                       type="button"
-                      className={`chip${(logFor(previousWorkIndex)?.rir ?? 2) === rir ? " chip--actif" : ""}`}
+                      className={`chip${(logFor(previousWorkIndex)?.rir ?? generated.rirDefault) === rir ? " chip--actif" : ""}`}
                       onClick={() => updateLog(previousWorkIndex, { rir })}
                     >
                       {rir}

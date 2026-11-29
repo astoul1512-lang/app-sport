@@ -37,6 +37,7 @@ export type GeneratedSession = {
   supersets: [string, string][];
   intensityBolts: number; // 1 à 5
   rirTarget: string;
+  rirDefault: number;
   warning48h: boolean;
 };
 
@@ -46,6 +47,7 @@ const LEVERS: Record<
   {
     ratio: [number, number]; // effort / repos en intervalles
     rir: string;
+    rirDefault: number; // valeur enregistrée si l'utilisateur ne saisit rien
     restPosition: number; // 0 = bas de la fourchette, 1 = haut
     levelDelta: number;
     allowImpact: boolean;
@@ -55,6 +57,7 @@ const LEVERS: Record<
   douce: {
     ratio: [20, 40],
     rir: "3-4",
+    rirDefault: 3,
     restPosition: 1,
     levelDelta: -1,
     allowImpact: false,
@@ -63,6 +66,7 @@ const LEVERS: Record<
   normale: {
     ratio: [30, 30],
     rir: "2",
+    rirDefault: 2,
     restPosition: 0.5,
     levelDelta: 0,
     allowImpact: true,
@@ -71,6 +75,7 @@ const LEVERS: Record<
   intense: {
     ratio: [40, 20],
     rir: "0-1",
+    rirDefault: 1,
     restPosition: 0,
     levelDelta: 0,
     allowImpact: true,
@@ -402,6 +407,7 @@ export function generateSession(input: GeneratorInput): GeneratedSession {
     supersets: best.supersets,
     intensityBolts: LEVERS[input.intensity].bolts,
     rirTarget: LEVERS[input.intensity].rir,
+    rirDefault: LEVERS[input.intensity].rirDefault,
     warning48h: ctx.warning48h,
   };
 }
