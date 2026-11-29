@@ -432,6 +432,17 @@ export function SessionScreen() {
         </section>
       )}
 
+      {/* Transition entre deux exercices : on prépare le suivant. */}
+      {step?.kind === "transition" && step.phase !== "cooldown" && nextWork?.exerciseId && (
+        <section className="seance__exercice">
+          <h1>{t.ensuite(exerciseName(nextWork.exerciseId) ?? "")}</h1>
+          <ExerciseFigure
+            exerciseId={nextWork.exerciseId}
+            label={exerciseName(nextWork.exerciseId)}
+          />
+        </section>
+      )}
+
       {step?.kind === "rest" && (
         <section className="seance__exercice">
           {nextWork?.exerciseId && (
