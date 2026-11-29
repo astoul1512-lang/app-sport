@@ -117,32 +117,48 @@ export function HomeScreen() {
       ]
     : undefined;
 
+  // Chaque action le dit clairement si l'enregistrement échoue (hors
+  // connexion…) au lieu de faire comme si tout avait marché.
   async function changeKind() {
     if (!next) return;
     const kind = KIND_CYCLE[next.kind] ?? "strength";
-    await supabase
+    const { error } = await supabase
       .from("sessions")
       .update({ kind, title: sessionTitle(kind) })
       .eq("id", next.id);
+    if (error) {
+      setMessage(t.erreurAction);
+      return;
+    }
+    setMessage(undefined);
     reload();
   }
 
   async function moveTo(day: number) {
     if (!next) return;
     setMoving(false);
-    await supabase
+    const { error } = await supabase
       .from("sessions")
       .update({ planned_on: dateForDay(monday, day) })
       .eq("id", next.id);
+    if (error) {
+      setMessage(t.erreurAction);
+      return;
+    }
+    setMessage(undefined);
     reload();
   }
 
   async function skip() {
     if (!next) return;
-    await supabase
+    const { error } = await supabase
       .from("sessions")
       .update({ skipped_at: new Date().toISOString() })
       .eq("id", next.id);
+    if (error) {
+      setMessage(t.erreurAction);
+      return;
+    }
     setMessage(t.passee);
     reload();
   }
