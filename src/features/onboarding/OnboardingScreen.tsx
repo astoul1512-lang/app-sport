@@ -149,9 +149,11 @@ export function OnboardingScreen() {
       setSaveError(fr.commun.erreurInattendue);
       return;
     }
+    // Par sessionStorage et non par l'état de navigation : le garde de route
+    // peut rediriger vers l'accueil avant notre navigate et perdrait l'état.
+    sessionStorage.setItem("app-sport.bienvenue", "1");
     await refreshProfile();
-    // L'accueil affiche les bulles d'aide à l'arrivée depuis l'onboarding.
-    void navigate("/", { replace: true, state: { bienvenue: true } });
+    void navigate("/accueil", { replace: true });
   }
 
   return (

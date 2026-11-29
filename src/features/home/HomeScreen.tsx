@@ -3,7 +3,7 @@
 // et les trois bulles d'aide à l'arrivée depuis l'onboarding.
 
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { dateForDay, mondayOf, weekdayNumber } from "../../domain/dates";
 import { parseAvailability } from "../../domain/planning";
 import {
@@ -40,13 +40,17 @@ function gaugeInput(rows: SessionRow[]): DoneSession[] {
 
 export function HomeScreen() {
   const { session, profile } = useAuth();
-  const location = useLocation();
-  const bienvenue = (location.state as { bienvenue?: boolean } | null)?.bienvenue === true;
 
   const [rows, setRows] = useState<SessionRow[]>();
   const [message, setMessage] = useState<string>();
   const [moving, setMoving] = useState(false);
-  const [aideStep, setAideStep] = useState<number | undefined>(bienvenue ? 0 : undefined);
+  // Les bulles d'aide s'affichent une fois, à l'arrivée depuis l'onboarding.
+  const [aideStep, setAideStep] = useState<number | undefined>(() =>
+    sessionStorage.getItem("app-sport.bienvenue") === "1" ? 0 : undefined,
+  );
+  useEffect(() => {
+    sessionStorage.removeItem("app-sport.bienvenue");
+  }, []);
 
   const today = new Date();
   const monday = mondayOf(today);

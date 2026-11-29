@@ -154,8 +154,20 @@ test("connexion d'un compte sans profil : onboarding complet jusqu'à l'accueil"
   await page.getByLabel("Tour de taille (cm)").fill("85");
   await page.getByRole("button", { name: "Continuer" }).click();
 
-  // Étapes 2 et 3 passables.
-  await expect(page.getByRole("heading", { name: "Ta silhouette" })).toBeVisible();
+  // Étape 2 (objectif, curseurs, résumé, zones) et étape 3 : passables.
+  await expect(page.getByRole("heading", { name: "Ton objectif" })).toBeVisible();
+  await page.getByRole("button", { name: "Passer cette étape" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Règle ta silhouette d'aujourd'hui" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Passer cette étape" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Règle la silhouette que tu vises" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Passer cette étape" }).click();
+  await expect(page.getByRole("heading", { name: "Ton cap" })).toBeVisible();
+  await page.getByRole("button", { name: "Passer cette étape" }).click();
+  await expect(page.getByRole("heading", { name: "Tes zones prioritaires" })).toBeVisible();
   await page.getByRole("button", { name: "Passer cette étape" }).click();
   await expect(page.getByRole("heading", { name: "Ton niveau" })).toBeVisible();
   await page.getByRole("button", { name: "Passer cette étape" }).click();
@@ -171,6 +183,11 @@ test("connexion puis déconnexion depuis les réglages", async ({ page }) => {
   await seConnecter(page);
 
   await expect(page.getByRole("heading", { name: "Bonjour Adrien" })).toBeVisible();
+  // Les réglages se rejoignent désormais par l'onglet Profil.
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Profil" })
+    .click();
   await page.getByRole("link", { name: "Réglages" }).click();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
 
