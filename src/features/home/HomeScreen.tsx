@@ -3,7 +3,7 @@
 // et les trois bulles d'aide à l'arrivée depuis l'onboarding.
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { dateForDay, mondayOf, weekdayNumber } from "../../domain/dates";
 import { parseAvailability } from "../../domain/planning";
 import {
@@ -15,7 +15,8 @@ import {
 import { fr } from "../../i18n/fr";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/auth-context";
-import { ensureWeekPlanned, sessionTitle, type SessionRow } from "./week-data";
+import { ensureWeekPlanned, sessionTitle, workedZonesLast48h, type SessionRow } from "./week-data";
+import type { SessionLaunch } from "../seance/SessionScreen";
 
 const t = fr.accueil;
 
@@ -40,6 +41,7 @@ function gaugeInput(rows: SessionRow[]): DoneSession[] {
 
 export function HomeScreen() {
   const { session, profile } = useAuth();
+  const navigate = useNavigate();
 
   const [rows, setRows] = useState<SessionRow[]>();
   const [loadError, setLoadError] = useState(false);
@@ -149,6 +151,26 @@ export function HomeScreen() {
     reload();
   }
 
+  // « Démarrer » : séance maison générée tout de suite ; la course attend son lot.
+  function startSession() {
+    if (!next) return;
+    if (next.kind === "run") {
+      setMessage(fr.commun.bientotDisponible);
+      return;
+    }
+    const launch: SessionLaunch = {
+      minutes: Math.min(60, Math.max(5, Math.round((next.duration_s ?? 1800) / 60))),
+      focus:
+        next.focus !== null && next.focus in fr.seanceAjout.ciblages
+          ? (next.focus as SessionLaunch["focus"])
+          : "auto",
+      intensity: "normale",
+      sessionId: next.id,
+      forbiddenZones48h: workedZonesLast48h(rows ?? []),
+    };
+    void navigate("/seance", { state: launch });
+  }
+
   async function skip() {
     if (!next) return;
     const { error } = await supabase
@@ -220,11 +242,7 @@ export function HomeScreen() {
                 )}
                 {message && <p role="status">{message}</p>}
                 <div className="seance-carte__actions">
-                  <button
-                    className="bouton"
-                    type="button"
-                    onClick={() => setMessage(fr.commun.bientotDisponible)}
-                  >
+                  <button className="bouton" type="button" onClick={startSession}>
                     {t.demarrer}
                   </button>
                   <button

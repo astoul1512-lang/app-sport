@@ -16,7 +16,13 @@ import {
 import { fr } from "../../i18n/fr";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/auth-context";
-import { fetchWeekSessions, sessionTitle, type SessionRow } from "../home/week-data";
+import {
+  fetchWeekSessions,
+  sessionTitle,
+  workedZonesLast48h,
+  zonesOfRow,
+  type SessionRow,
+} from "../home/week-data";
 
 const t = fr.seanceAjout;
 
@@ -40,24 +46,6 @@ function completedMinutes(rows: SessionRow[]): number {
   return rows
     .filter((r) => r.completed_at !== null)
     .reduce((sum, r) => sum + (r.duration_s ?? 0) / 60, 0);
-}
-
-function zonesOfRow(row: SessionRow): Zone[] {
-  if (row.focus !== null && row.focus in FOCUS_ZONES) {
-    return FOCUS_ZONES[row.focus as Exclude<Focus, "auto">];
-  }
-  return [];
-}
-
-// Zones sollicitées dans les dernières 48 h, d'après le ciblage des séances faites.
-function workedZonesLast48h(rows: SessionRow[]): Zone[] {
-  const limit = Date.now() - 48 * 60 * 60 * 1000;
-  const zones = new Set<Zone>();
-  for (const row of rows) {
-    if (row.completed_at === null || Date.parse(row.completed_at) < limit) continue;
-    for (const zone of zonesOfRow(row)) zones.add(zone);
-  }
-  return [...zones];
 }
 
 // Combien de fois chaque zone est travaillée cette semaine (séances faites
@@ -118,6 +106,23 @@ export function AddSessionScreen() {
       : step === "run"
         ? 0
         : duration;
+
+  // « Démarrer maintenant » : séance maison générée tout de suite ;
+  // la course attend le lot GPS.
+  function startNow() {
+    if (step === "run") {
+      setMessage(fr.commun.bientotDisponible);
+      return;
+    }
+    void navigate("/seance", {
+      state: {
+        minutes: duration,
+        focus,
+        intensity,
+        forbiddenZones48h: workedZonesLast48h(weekRows),
+      },
+    });
+  }
 
   async function addToPlanning(day: number) {
     if (!session) return;
@@ -313,11 +318,7 @@ export function AddSessionScreen() {
       {step !== "type" && (
         <>
           {message && <p role="status">{message}</p>}
-          <button
-            className="bouton"
-            type="button"
-            onClick={() => setMessage(fr.commun.bientotDisponible)}
-          >
+          <button className="bouton" type="button" onClick={startNow}>
             {t.demarrer}
           </button>
           <button

@@ -19,6 +19,7 @@ import { AppLayout } from "./features/shell/AppLayout";
 import { SessionsScreen } from "./features/sessions/SessionsScreen";
 import { AddSessionScreen } from "./features/sessions/AddSessionScreen";
 import { DeclareActivityScreen } from "./features/sessions/DeclareActivityScreen";
+import { SessionScreen } from "./features/seance/SessionScreen";
 import { RunScreen } from "./features/run/RunScreen";
 import { ProgressScreen } from "./features/progress/ProgressScreen";
 import { ProfileScreen } from "./features/profile/ProfileScreen";
@@ -94,6 +95,8 @@ export function App() {
               <Route path="/declarer-activite" element={<DeclareActivityScreen />} />
               <Route path="/reglages" element={<SettingsScreen />} />
             </Route>
+            {/* Plein écran, sans barre d'onglets : on reste concentré sur l'effort. */}
+            <Route path="/seance" element={<SessionScreen />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,12 +4,32 @@
 // ensuite sur ces lignes.
 
 import { dateForDay } from "../../domain/dates";
+import { FOCUS_ZONES, type Focus, type Zone } from "../../domain/extra-session";
 import type { DaySlot } from "../../domain/planning";
 import { fr } from "../../i18n/fr";
 import type { Database } from "../../lib/database.types";
 import { supabase } from "../../lib/supabase";
 
 export type SessionRow = Database["public"]["Tables"]["sessions"]["Row"];
+
+export function zonesOfRow(row: SessionRow): Zone[] {
+  if (row.focus !== null && row.focus in FOCUS_ZONES) {
+    return FOCUS_ZONES[row.focus as Exclude<Focus, "auto">];
+  }
+  return [];
+}
+
+// Zones sollicitées dans les dernières 48 h, d'après le ciblage des séances
+// faites. Sert à la règle des 48 h du générateur et de « selon mon programme ».
+export function workedZonesLast48h(rows: SessionRow[]): Zone[] {
+  const limit = Date.now() - 48 * 60 * 60 * 1000;
+  const zones = new Set<Zone>();
+  for (const row of rows) {
+    if (row.completed_at === null || Date.parse(row.completed_at) < limit) continue;
+    for (const zone of zonesOfRow(row)) zones.add(zone);
+  }
+  return [...zones];
+}
 
 export function sessionTitle(kind: string): string {
   if (kind === "strength" || kind === "run" || kind === "any") return fr.planning.types[kind];
