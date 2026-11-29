@@ -19,6 +19,13 @@ export function mondayOf(date: Date): string {
   return isoDate(monday);
 }
 
+export function addDaysIso(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+  date.setDate(date.getDate() + days);
+  return isoDate(date);
+}
+
 export function dateForDay(mondayIso: string, day: number): string {
   const [y, m, d] = mondayIso.split("-").map(Number);
   const date = new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);

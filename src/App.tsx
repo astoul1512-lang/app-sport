@@ -17,6 +17,8 @@ import { HomeScreen } from "./features/home/HomeScreen";
 import { SettingsScreen } from "./features/settings/SettingsScreen";
 import { AppLayout } from "./features/shell/AppLayout";
 import { SessionsScreen } from "./features/sessions/SessionsScreen";
+import { AddSessionScreen } from "./features/sessions/AddSessionScreen";
+import { DeclareActivityScreen } from "./features/sessions/DeclareActivityScreen";
 import { RunScreen } from "./features/run/RunScreen";
 import { ProgressScreen } from "./features/progress/ProgressScreen";
 import { ProfileScreen } from "./features/profile/ProfileScreen";
@@ -88,6 +90,8 @@ export function App() {
               <Route path="/progres" element={<ProgressScreen />} />
               <Route path="/profil" element={<ProfileScreen />} />
               <Route path="/profil/modifier" element={<EditProfileScreen />} />
+              <Route path="/ajouter-seance" element={<AddSessionScreen />} />
+              <Route path="/declarer-activite" element={<DeclareActivityScreen />} />
               <Route path="/reglages" element={<SettingsScreen />} />
             </Route>
           </Route>

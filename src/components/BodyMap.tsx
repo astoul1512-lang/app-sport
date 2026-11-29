@@ -46,16 +46,30 @@ function ZoneToggle({
   view,
   checked,
   disabled,
+  readOnly,
   onToggle,
 }: {
   zone: Zone;
   view: View;
   checked: boolean;
   disabled: boolean;
+  readOnly?: boolean | undefined;
   onToggle: () => void;
 }) {
   const shapes = ZONE_SHAPES[view][zone];
   if (!shapes) return null;
+
+  // Affichage seul (aperçu de séance) : les zones allumées, sans interaction.
+  if (readOnly) {
+    if (!checked) return null;
+    return (
+      <g className="carte-corps__zone carte-corps__zone--active" aria-hidden="true">
+        {shapes.map((s, index) => (
+          <ellipse key={index} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} />
+        ))}
+      </g>
+    );
+  }
 
   function onKeyDown(event: KeyboardEvent<SVGGElement>) {
     if (event.key === "Enter" || event.key === " ") {
@@ -89,12 +103,14 @@ function Figure({
   sex,
   selected,
   maxReached,
+  readOnly,
   onToggle,
 }: {
   view: View;
   sex: Sex;
   selected: Zone[];
   maxReached: boolean;
+  readOnly?: boolean | undefined;
   onToggle: (zone: Zone) => void;
 }) {
   const zones = Object.keys(ZONE_SHAPES[view]) as Zone[];
@@ -112,6 +128,7 @@ function Figure({
               view={view}
               checked={checked}
               disabled={!checked && maxReached}
+              readOnly={readOnly}
               onToggle={() => onToggle(zone)}
             />
           );
@@ -126,13 +143,16 @@ export function BodyMap({
   sex,
   selected,
   maxReached,
+  readOnly,
   onToggle,
 }: {
   sex: Sex;
   selected: Zone[];
   maxReached: boolean;
-  onToggle: (zone: Zone) => void;
+  readOnly?: boolean | undefined;
+  onToggle?: (zone: Zone) => void;
 }) {
+  const toggle = onToggle ?? (() => undefined);
   return (
     <div className="carte-corps">
       <Figure
@@ -140,14 +160,16 @@ export function BodyMap({
         sex={sex}
         selected={selected}
         maxReached={maxReached}
-        onToggle={onToggle}
+        readOnly={readOnly}
+        onToggle={toggle}
       />
       <Figure
         view="back"
         sex={sex}
         selected={selected}
         maxReached={maxReached}
-        onToggle={onToggle}
+        readOnly={readOnly}
+        onToggle={toggle}
       />
     </div>
   );

@@ -14,6 +14,17 @@ export const ZONES = [
 
 export type Zone = (typeof ZONES)[number];
 
+// Ciblages proposés pour une séance ajoutée, et zones correspondantes.
+export type Focus = "auto" | "upper" | "lower" | "core" | "full" | "hiit";
+
+export const FOCUS_ZONES: Record<Exclude<Focus, "auto">, Zone[]> = {
+  upper: ["epaules", "bras", "poitrine", "dos"],
+  lower: ["fessiers", "cuisses", "mollets"],
+  core: ["ventre"],
+  full: [...ZONES],
+  hiit: ["cuisses", "mollets", "ventre"],
+};
+
 // « Selon mon programme » : les zones les moins travaillées cette semaine,
 // en évitant celles sollicitées dans les dernières 48 h. Si la règle des 48 h
 // exclut tout, on la relâche plutôt que de ne rien proposer.
