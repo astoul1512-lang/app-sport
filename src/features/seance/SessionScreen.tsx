@@ -73,6 +73,7 @@ export function SessionScreen() {
   const [position, setPosition] = useState({ index: 0, remaining: 0, done: false });
   const [logs, setLogs] = useState<SetLog[]>([]);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [actualMinutes, setActualMinutes] = useState(0);
 
   const startRef = useRef(0); // performance.now() au (re)démarrage
   const baseRef = useRef(0); // secondes accumulées avant la pause en cours
@@ -83,6 +84,14 @@ export function SessionScreen() {
   const lastIndexRef = useRef(-1);
   const lastBeepRef = useRef(-1);
   const releaseWakeLock = useRef<() => void>(() => undefined);
+  const unmountedRef = useRef(false);
+  // Temps réellement passé : horloge murale moins les pauses.
+  const wallStartRef = useRef(0);
+  const pausedAtRef = useRef<number>();
+  const pausedTotalRef = useRef(0);
+  const actualSecondsRef = useRef(0);
+  // Une fois la séance écrite en base, « Réessayer » ne la recrée pas.
+  const savedSessionIdRef = useRef<string>();
 
   // Redirection si l'écran est ouvert sans séance (rechargement, lien direct).
   useEffect(() => {
@@ -110,40 +119,50 @@ export function SessionScreen() {
   async function save() {
     if (!session || !generated) return;
     setSaveState("saving");
-    const actualSeconds = Math.round(totalSeconds(stepsRef.current));
+    // Durée réellement passée (pauses déduites), pas la durée prévue :
+    // « Passer » et « +15 s » la font varier.
+    const actualSeconds =
+      actualSecondsRef.current > 0
+        ? actualSecondsRef.current
+        : Math.round(totalSeconds(stepsRef.current));
     const today = isoDate(new Date());
 
-    let sessionId = launch?.sessionId;
-    if (sessionId) {
-      const { error } = await supabase
-        .from("sessions")
-        .update({ completed_at: new Date().toISOString(), duration_s: actualSeconds })
-        .eq("id", sessionId);
-      if (error) {
-        setSaveState("error");
-        return;
+    // « Réessayer » ne doit jamais créer une deuxième séance : une fois la
+    // ligne sessions écrite, on ne rejoue que ce qui a échoué (set_logs).
+    if (savedSessionIdRef.current === undefined) {
+      if (launch?.sessionId) {
+        const { error } = await supabase
+          .from("sessions")
+          .update({ completed_at: new Date().toISOString(), duration_s: actualSeconds })
+          .eq("id", launch.sessionId);
+        if (error) {
+          setSaveState("error");
+          return;
+        }
+        savedSessionIdRef.current = launch.sessionId;
+      } else {
+        const { data, error } = await supabase
+          .from("sessions")
+          .insert({
+            user_id: session.user.id,
+            kind: "strength",
+            title: sessionTitle("strength"),
+            planned_on: today,
+            duration_s: actualSeconds,
+            origin: "extra",
+            focus: launch?.focus ?? null,
+            completed_at: new Date().toISOString(),
+          })
+          .select("id")
+          .single();
+        if (error || !data) {
+          setSaveState("error");
+          return;
+        }
+        savedSessionIdRef.current = data.id;
       }
-    } else {
-      const { data, error } = await supabase
-        .from("sessions")
-        .insert({
-          user_id: session.user.id,
-          kind: "strength",
-          title: sessionTitle("strength"),
-          planned_on: today,
-          duration_s: actualSeconds,
-          origin: "extra",
-          focus: launch?.focus ?? null,
-          completed_at: new Date().toISOString(),
-        })
-        .select("id")
-        .single();
-      if (error || !data) {
-        setSaveState("error");
-        return;
-      }
-      sessionId = data.id;
     }
+    const sessionId = savedSessionIdRef.current;
 
     // Une ligne par série : répétitions saisies (ou cibles) pour les exercices
     // en reps, durée tenue pour ceux en secondes. RIR par défaut selon
@@ -178,9 +197,14 @@ export function SessionScreen() {
     // Débloquer son et voix DANS le geste utilisateur (iOS).
     unlockAudio();
     unlockVoice();
+    // Si l'écran est quitté avant que le verrou n'arrive, on le relâche aussitôt.
     void keepScreenOn().then((release) => {
-      releaseWakeLock.current = release;
+      if (unmountedRef.current) release();
+      else releaseWakeLock.current = release;
     });
+    wallStartRef.current = performance.now();
+    pausedTotalRef.current = 0;
+    pausedAtRef.current = undefined;
     const prep: SessionStep = {
       kind: "prep",
       seconds: settings.prepSeconds,
@@ -221,6 +245,10 @@ export function SessionScreen() {
       }
 
       if (pos.done) {
+        actualSecondsRef.current = Math.round(
+          (performance.now() - wallStartRef.current - pausedTotalRef.current) / 1000,
+        );
+        setActualMinutes(Math.max(1, Math.round(actualSecondsRef.current / 60)));
         setRunning(false);
         setPhase("fin");
         speak(t.annonceFin, settings.voice);
@@ -235,6 +263,7 @@ export function SessionScreen() {
   // Coupe voix et verrou si on quitte l'écran en pleine séance.
   useEffect(
     () => () => {
+      unmountedRef.current = true;
       stopSpeaking();
       releaseWakeLock.current();
     },
@@ -244,9 +273,14 @@ export function SessionScreen() {
   function pauseOrResume() {
     if (running) {
       baseRef.current = elapsed();
+      pausedAtRef.current = performance.now();
       setRunning(false);
       stopSpeaking();
     } else {
+      if (pausedAtRef.current !== undefined) {
+        pausedTotalRef.current += performance.now() - pausedAtRef.current;
+        pausedAtRef.current = undefined;
+      }
       startRef.current = performance.now();
       setRunning(true);
     }
@@ -358,7 +392,9 @@ export function SessionScreen() {
     return (
       <main className="ecran ecran--centre">
         <h1>{t.terminee}</h1>
-        <p className="app__accroche">{t.bravo(Math.round(totalSeconds(steps) / 60))}</p>
+        <p className="app__accroche">
+          {t.bravo(actualMinutes || Math.max(1, Math.round(totalSeconds(steps) / 60)))}
+        </p>
         {saveState === "error" && (
           <>
             <p className="formulaire__erreur" role="alert">
