@@ -20,6 +20,7 @@ import { SessionsScreen } from "./features/sessions/SessionsScreen";
 import { RunScreen } from "./features/run/RunScreen";
 import { ProgressScreen } from "./features/progress/ProgressScreen";
 import { ProfileScreen } from "./features/profile/ProfileScreen";
+import { EditProfileScreen } from "./features/profile/EditProfileScreen";
 import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
 import { TermsScreen } from "./features/legal/TermsScreen";
 import "./App.css";
@@ -86,6 +87,7 @@ export function App() {
               <Route path="/courir" element={<RunScreen />} />
               <Route path="/progres" element={<ProgressScreen />} />
               <Route path="/profil" element={<ProfileScreen />} />
+              <Route path="/profil/modifier" element={<EditProfileScreen />} />
               <Route path="/reglages" element={<SettingsScreen />} />
             </Route>
           </Route>

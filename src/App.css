@@ -389,6 +389,105 @@
   font-size: 0.85rem;
 }
 
+/* Cartes d'objectif */
+
+.cartes-objectif {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.carte-objectif {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--texte);
+  text-align: left;
+}
+
+.carte-objectif--active {
+  border-color: var(--effort);
+}
+
+.carte-objectif__titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.carte-objectif__badge {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--effort);
+  color: var(--fond);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.carte-objectif__detail {
+  color: var(--texte-secondaire);
+  font-size: 0.85rem;
+}
+
+/* Curseurs de silhouette */
+
+.curseurs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.curseurs__silhouette {
+  display: flex;
+  justify-content: center;
+}
+
+.curseur__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.curseur__valeur {
+  color: var(--effort);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.curseur {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--effort);
+}
+
+/* Planning par jour */
+
+.planning {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.planning__jour {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+}
+
+.planning__jour legend {
+  float: left;
+}
+
 /* Carte du corps tactile */
 
 .carte-corps {

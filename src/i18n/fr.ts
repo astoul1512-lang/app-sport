@@ -1,3 +1,16 @@
+import type { GoalSummary } from "../domain/silhouette";
+
+// Verbes du résumé de silhouette, déclinés selon la force de l'écart.
+const VERBES_ECART = {
+  "fat-down": { strong: "perdre du gras", light: "perdre un peu de gras" },
+  "fat-up": { strong: "reprendre du poids", light: "reprendre un peu de poids" },
+  "muscle-up": { strong: "prendre du muscle", light: "prendre un peu de muscle" },
+  "muscle-down": {
+    strong: "alléger le volume musculaire",
+    light: "alléger un peu le volume musculaire",
+  },
+} as const;
+
 export const fr = {
   app: {
     nom: "App Sport",
@@ -190,12 +203,67 @@ export const fr = {
     aujourdHui: "Aujourd'hui",
     monObjectif: "Mon objectif",
     apercu: "Silhouette dessinée",
+    reglageAujourdHui: "Règle ta silhouette d'aujourd'hui",
+    reglageObjectif: "Règle la silhouette que tu vises",
+    resumeTitre: "Ton cap",
+    resume: (s: GoalSummary): string => {
+      if (s.kind === "maintain") {
+        return "Tu veux garder ta silhouette actuelle et entretenir ta forme.";
+      }
+      if (s.kind === "single") {
+        return `Tu veux ${VERBES_ECART[s.change.target][s.change.strength]}.`;
+      }
+      const surtout = s.main.strength === "strong" ? "surtout " : "";
+      return `Tu veux ${surtout}${VERBES_ECART[s.main.target][s.main.strength]} et ${VERBES_ECART[s.secondary.target][s.secondary.strength]}.`;
+    },
+    programme: (maison: number, course: number, auChoix: number): string | undefined => {
+      const parts = [
+        maison > 0 && `${maison} séance${maison > 1 ? "s" : ""} maison`,
+        course > 0 && `${course} sortie${course > 1 ? "s" : ""} course`,
+        auChoix > 0 && `${auChoix} séance${auChoix > 1 ? "s" : ""} au choix`,
+      ].filter((p): p is string => typeof p === "string");
+      if (parts.length === 0) return undefined;
+      const liste =
+        parts.length > 1
+          ? `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`
+          : parts[0];
+      return `Ton programme : ${liste} par semaine.`;
+    },
     prudence:
       "C'est une direction, pas une promesse : le résultat dépend aussi de l'alimentation, du sommeil et de la régularité.",
   },
   carteCorps: {
     face: "Face",
     dos: "Dos",
+  },
+  objectifEtape: {
+    titre: "Ton objectif",
+    consigne: "Choisis ton objectif principal. Tu peux en ajouter un second.",
+    principal: "Principal",
+    secondaire: "Secondaire",
+  },
+  zonesEtape: {
+    titre: "Tes zones prioritaires",
+    consigne: "Touche 1 à 3 zones à muscler, sur la face ou le dos.",
+  },
+  planning: {
+    titre: "Ton planning",
+    consigne: "Pour chaque jour coché, choisis le type de séance et la durée.",
+    types: {
+      strength: "Maison sans matériel",
+      run: "Course",
+      any: "Au choix le jour même",
+    },
+    typesCourts: {
+      strength: "Maison",
+      run: "Course",
+      any: "Au choix",
+    },
+    duree: "Durée",
+  },
+  profilModifier: {
+    titre: "Modifier mon profil",
+    enregistre: "Profil enregistré.",
   },
   seancesOnglet: {
     titre: "Séances",
@@ -228,6 +296,10 @@ export const fr = {
     profil: {
       titre: "Profil",
       enregistre: "Profil enregistré.",
+    },
+    planningSection: {
+      titre: "Planning de la semaine",
+      enregistre: "Planning enregistré.",
     },
     affichage: {
       titre: "Affichage",

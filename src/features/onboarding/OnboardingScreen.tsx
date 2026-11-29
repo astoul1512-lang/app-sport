@@ -1,7 +1,15 @@
 import { useId, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { BodyMap } from "../../components/BodyMap";
+import { BodySilhouette } from "../../components/BodySilhouette";
+import { GoalCards, type GoalKey } from "../../components/GoalCards";
+import { PlanningEditor } from "../../components/PlanningEditor";
+import { SilhouetteSliders } from "../../components/SilhouetteSliders";
 import { validateProfileBasics, type ProfileBasicsError } from "../../domain/auth-validation";
+import type { Zone } from "../../domain/extra-session";
 import { deriveLevel, type LevelTests } from "../../domain/level";
+import type { DaySlot } from "../../domain/planning";
+import { describeGoalGap, type SilhouetteLevels } from "../../domain/silhouette";
 import { fr } from "../../i18n/fr";
 import { supabase } from "../../lib/supabase";
 import { useAuth } from "../auth/auth-context";
@@ -12,12 +20,16 @@ const t = fr.onboarding;
 type Sex = "male" | "female";
 type HealthKey = keyof typeof t.etape4.santeQuestions;
 
-const ZONE_KEYS = Object.keys(t.etape2.zonesListe) as (keyof typeof t.etape2.zonesListe)[];
+// Sous-étapes de l'étape 2 « Objectif » (docs/SPEC-AJUSTEMENTS-1.md §2) :
+// cartes d'objectif → curseurs d'aujourd'hui → curseurs de l'objectif →
+// résumé côte à côte → zones sur la carte du corps.
+type GoalSubStep = "goals" | "now" | "target" | "summary" | "zones";
+const GOAL_SUB_STEPS: GoalSubStep[] = ["goals", "now", "target", "summary", "zones"];
+
 const EQUIPMENT_KEYS = Object.keys(
   t.etape4.materielListe,
 ) as (keyof typeof t.etape4.materielListe)[];
 const HEALTH_KEYS = Object.keys(t.etape4.santeQuestions) as HealthKey[];
-const DURATIONS = [15, 20, 30, 45] as const;
 
 function parseNumber(raw: string): number {
   return Number(raw.trim().replace(",", "."));
@@ -37,13 +49,15 @@ export function OnboardingScreen() {
     waistCm: "",
   });
   const [basicsErrors, setBasicsErrors] = useState<ProfileBasicsError[]>([]);
-  const [silhouetteNow, setSilhouetteNow] = useState(2);
-  const [silhouetteGoal, setSilhouetteGoal] = useState(2);
-  const [zones, setZones] = useState<string[]>([]);
+  const [goalSub, setGoalSub] = useState<GoalSubStep>("goals");
+  const [goalMain, setGoalMain] = useState<GoalKey>();
+  const [goalSecondary, setGoalSecondary] = useState<GoalKey>();
+  const [levelsNow, setLevelsNow] = useState<SilhouetteLevels>({ fat: 2, muscle: 2 });
+  const [levelsGoal, setLevelsGoal] = useState<SilhouetteLevels>({ fat: 2, muscle: 2 });
+  const [zones, setZones] = useState<Zone[]>([]);
   const [tests, setTests] = useState({ pushups: "", squats: "", plank: "", run: "" });
   const [unknownLevel, setUnknownLevel] = useState(false);
-  const [days, setDays] = useState<number[]>([]);
-  const [duration, setDuration] = useState<number>(30);
+  const [slots, setSlots] = useState<DaySlot[]>([]);
   const [equipment, setEquipment] = useState<string[]>([]);
   const [pains, setPains] = useState("");
   const [health, setHealth] = useState<Record<HealthKey, boolean | null>>({
@@ -79,6 +93,17 @@ export function OnboardingScreen() {
     if (result.valid) setStep(2);
   }
 
+  function nextGoalSub() {
+    const index = GOAL_SUB_STEPS.indexOf(goalSub);
+    const next = GOAL_SUB_STEPS[index + 1];
+    if (next) setGoalSub(next);
+    else setStep(3);
+  }
+
+  function toggleZone(zone: Zone) {
+    setZones(zones.includes(zone) ? zones.filter((z) => z !== zone) : [...zones, zone]);
+  }
+
   async function finish() {
     if (!session) return;
     setSaving(true);
@@ -104,10 +129,14 @@ export function OnboardingScreen() {
           sex: basics.sex,
           birth_year: parseNumber(basics.birthYear),
           height_cm: parseNumber(basics.heightCm),
-          silhouette_now: silhouetteNow,
-          silhouette_goal: silhouetteGoal,
+          goal_main: goalMain ?? null,
+          goal_secondary: goalSecondary ?? null,
+          fat_level_now: levelsNow.fat,
+          muscle_level_now: levelsNow.muscle,
+          fat_level_goal: levelsGoal.fat,
+          muscle_level_goal: levelsGoal.muscle,
           priority_zones: zones,
-          availability: { days, duration_min: duration },
+          availability: slots,
           equipment,
           limitations: pains.trim() === "" ? null : pains.trim(),
           health_screening: answeredHealth,
@@ -121,7 +150,8 @@ export function OnboardingScreen() {
       return;
     }
     await refreshProfile();
-    void navigate("/", { replace: true });
+    // L'accueil affiche les bulles d'aide à l'arrivée depuis l'onboarding.
+    void navigate("/", { replace: true, state: { bienvenue: true } });
   }
 
   return (
@@ -200,41 +230,79 @@ export function OnboardingScreen() {
         </section>
       )}
 
-      {step === 2 && (
+      {step === 2 && goalSub === "goals" && (
         <section className="formulaire">
-          <h1>{t.etape2.titre}</h1>
-          <SilhouettePicker
-            legend={t.etape2.actuelle}
-            value={silhouetteNow}
-            onChange={setSilhouetteNow}
+          <h1>{fr.objectifEtape.titre}</h1>
+          <p className="app__accroche">{fr.objectifEtape.consigne}</p>
+          <GoalCards
+            main={goalMain}
+            secondary={goalSecondary}
+            onChange={(main, secondary) => {
+              setGoalMain(main);
+              setGoalSecondary(secondary);
+            }}
           />
-          <SilhouettePicker
-            legend={t.etape2.visee}
-            value={silhouetteGoal}
-            onChange={setSilhouetteGoal}
+          <StepActions onNext={nextGoalSub} onSkip={nextGoalSub} />
+        </section>
+      )}
+
+      {step === 2 && goalSub === "now" && (
+        <section className="formulaire">
+          <h1>{fr.silhouette.reglageAujourdHui}</h1>
+          <SilhouetteSliders sex={basics.sex} value={levelsNow} onChange={setLevelsNow} />
+          <StepActions onNext={nextGoalSub} onSkip={nextGoalSub} />
+        </section>
+      )}
+
+      {step === 2 && goalSub === "target" && (
+        <section className="formulaire">
+          <h1>{fr.silhouette.reglageObjectif}</h1>
+          <SilhouetteSliders sex={basics.sex} value={levelsGoal} onChange={setLevelsGoal} />
+          <StepActions onNext={nextGoalSub} onSkip={nextGoalSub} />
+        </section>
+      )}
+
+      {step === 2 && goalSub === "summary" && (
+        <section className="formulaire">
+          <h1>{fr.silhouette.resumeTitre}</h1>
+          <div className="silhouettes-duo">
+            <figure>
+              <BodySilhouette
+                sex={basics.sex}
+                fat={levelsNow.fat}
+                muscle={levelsNow.muscle}
+                width={110}
+              />
+              <figcaption>{fr.silhouette.aujourdHui}</figcaption>
+            </figure>
+            <figure>
+              <BodySilhouette
+                sex={basics.sex}
+                fat={levelsGoal.fat}
+                muscle={levelsGoal.muscle}
+                width={110}
+              />
+              <figcaption>{fr.silhouette.monObjectif}</figcaption>
+            </figure>
+          </div>
+          <p role="status">{fr.silhouette.resume(describeGoalGap(levelsNow, levelsGoal))}</p>
+          <p className="champ__aide">{fr.silhouette.prudence}</p>
+          <StepActions onNext={nextGoalSub} onSkip={nextGoalSub} />
+        </section>
+      )}
+
+      {step === 2 && goalSub === "zones" && (
+        <section className="formulaire">
+          <h1>{fr.zonesEtape.titre}</h1>
+          <p className="app__accroche">{fr.zonesEtape.consigne}</p>
+          <BodyMap
+            sex={basics.sex}
+            selected={zones}
+            maxReached={zones.length >= 3}
+            onToggle={toggleZone}
           />
-          <fieldset className="champ champ--fieldset">
-            <legend className="champ__label">{t.etape2.zones}</legend>
-            <div className="chips">
-              {ZONE_KEYS.map((zone) => {
-                const checked = zones.includes(zone);
-                const blocked = !checked && zones.length >= 3;
-                return (
-                  <Chip
-                    key={zone}
-                    checked={checked}
-                    disabled={blocked}
-                    onToggle={() =>
-                      setZones(checked ? zones.filter((z) => z !== zone) : [...zones, zone])
-                    }
-                    label={t.etape2.zonesListe[zone]}
-                  />
-                );
-              })}
-            </div>
-            {zones.length >= 3 && <p className="champ__aide">{t.etape2.zonesMax}</p>}
-          </fieldset>
-          <StepActions onNext={() => setStep(3)} onSkip={() => setStep(3)} />
+          {zones.length >= 3 && <p className="champ__aide">{t.etape2.zonesMax}</p>}
+          <StepActions onNext={nextGoalSub} onSkip={nextGoalSub} />
         </section>
       )}
 
@@ -283,37 +351,8 @@ export function OnboardingScreen() {
       {step === 4 && (
         <section className="formulaire">
           <h1>{t.etape4.titre}</h1>
-          <fieldset className="champ champ--fieldset">
-            <legend className="champ__label">{t.etape4.jours}</legend>
-            <div className="chips">
-              {t.etape4.joursListe.map((jour, index) => (
-                <Chip
-                  key={jour}
-                  checked={days.includes(index)}
-                  onToggle={() =>
-                    setDays(
-                      days.includes(index) ? days.filter((d) => d !== index) : [...days, index],
-                    )
-                  }
-                  label={jour}
-                />
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="champ champ--fieldset">
-            <legend className="champ__label">{t.etape4.duree}</legend>
-            <div className="chips">
-              {DURATIONS.map((d) => (
-                <Chip
-                  key={d}
-                  checked={duration === d}
-                  onToggle={() => setDuration(d)}
-                  label={t.etape4.durees[d]}
-                  radio
-                />
-              ))}
-            </div>
-          </fieldset>
+          <p className="app__accroche">{fr.planning.consigne}</p>
+          <PlanningEditor slots={slots} onChange={setSlots} />
           <fieldset className="champ champ--fieldset">
             <legend className="champ__label">{t.etape4.materiel}</legend>
             <div className="chips">
@@ -444,33 +483,6 @@ function Chip({
     >
       {label}
     </button>
-  );
-}
-
-function SilhouettePicker({
-  legend,
-  value,
-  onChange,
-}: {
-  legend: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <fieldset className="champ champ--fieldset">
-      <legend className="champ__label">{legend}</legend>
-      <div className="chips" role="radiogroup" aria-label={legend}>
-        {t.etape2.silhouettes.map((nom, index) => (
-          <Chip
-            key={nom}
-            checked={value === index}
-            onToggle={() => onChange(index)}
-            label={nom}
-            radio
-          />
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
