@@ -188,6 +188,7 @@ export const fr = {
     prochaineSeance: (jour: string) => `Prochaine séance : ${jour}`,
     aucuneSeance: "Rien de prévu cette semaine. Ajoute une séance ou règle ton planning.",
     erreurChargement: "Impossible de charger ta semaine. Vérifie ta connexion et réessaie.",
+    erreurAction: "Impossible d'enregistrer ce changement. Vérifie ta connexion et réessaie.",
     demarrer: "Démarrer",
     changerType: "Changer de type",
     deplacer: "Déplacer",
