@@ -187,13 +187,19 @@ export function SilhouetteShape({ sex, fat, muscle }: SilhouetteProps) {
         className="silhouette__corps"
         d={limb(C + kneeX, 170, m.calf + 1, C + ankleX, 216, m.calf * 0.55)}
       />
-      <path
+      <ellipse
         className="silhouette__corps"
-        d={limb(C - ankleX - 1, 220, m.calf * 0.55 + 0.5, C - ankleX - 7, 224, m.calf * 0.45)}
+        cx={C - ankleX - 2.5}
+        cy={219}
+        rx={m.calf * 0.55 + 3}
+        ry={3.4}
       />
-      <path
+      <ellipse
         className="silhouette__corps"
-        d={limb(C + ankleX + 1, 220, m.calf * 0.55 + 0.5, C + ankleX + 7, 224, m.calf * 0.45)}
+        cx={C + ankleX + 2.5}
+        cy={219}
+        rx={m.calf * 0.55 + 3}
+        ry={3.4}
       />
       {/* Contours musculaires : s'affirment avec le muscle, s'estompent avec le gras. */}
       <g className="silhouette__definition" style={{ opacity: m.definition }}>
