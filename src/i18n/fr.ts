@@ -175,8 +175,51 @@ export const fr = {
   accueil: {
     bonjour: (prenom: string) => `Bonjour ${prenom}`,
     bonjourSansPrenom: "Bonjour",
-    aVenir: "Tes séances guidées arrivent au prochain lot. Ton profil est prêt.",
-    reglages: "Réglages",
+    semaine: "Ta semaine",
+    joursCourts: ["L", "M", "M", "J", "V", "S", "D"],
+    statuts: {
+      done: "fait",
+      planned: "prévu",
+      missed: "manqué",
+      skipped: "passé",
+      rest: "repos",
+    },
+    seanceDuJour: "Séance du jour",
+    prochaineSeance: (jour: string) => `Prochaine séance : ${jour}`,
+    aucuneSeance: "Rien de prévu cette semaine. Ajoute une séance ou règle ton planning.",
+    demarrer: "Démarrer",
+    changerType: "Changer de type",
+    deplacer: "Déplacer",
+    deplacerVers: "Déplacer à quel jour ?",
+    passer: "Passer",
+    passee: "Pas de souci, on adapte la suite.",
+    jauges: {
+      titre: "Tes jauges de la semaine",
+      renfo: "Renforcement",
+      cardio: "Cardio",
+      renfoDetail: (fait: number, cible: number) =>
+        `${fait} séance${fait > 1 ? "s" : ""} sur ${cible}`,
+      cardioDetail: (min: number, cible: number) => `${min} min sur ${cible}`,
+    },
+    aide: {
+      etapes: [
+        {
+          titre: "Ta séance du jour",
+          corps: "Ta prochaine séance t'attend ici, avec son type, sa durée et ses zones.",
+        },
+        {
+          titre: "Ajoute une séance",
+          corps: "Envie d'en faire plus ? « + Ajouter une séance » complète ta semaine.",
+        },
+        {
+          titre: "Ton profil",
+          corps: "Objectif, silhouette et zones se modifient à tout moment dans l'onglet Profil.",
+        },
+      ],
+      suivant: "Suivant",
+      passer: "Passer l'aide",
+      fin: "C'est parti",
+    },
   },
   onglets: {
     accueil: "Accueil",

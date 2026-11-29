@@ -258,6 +258,7 @@ export type Database = {
           planned_on: string | null;
           program_id: string | null;
           rpe: number | null;
+          skipped_at: string | null;
           started_at: string | null;
           title: string;
           user_id: string;
@@ -275,6 +276,7 @@ export type Database = {
           planned_on?: string | null;
           program_id?: string | null;
           rpe?: number | null;
+          skipped_at?: string | null;
           started_at?: string | null;
           title: string;
           user_id: string;
@@ -292,6 +294,7 @@ export type Database = {
           planned_on?: string | null;
           program_id?: string | null;
           rpe?: number | null;
+          skipped_at?: string | null;
           started_at?: string | null;
           title?: string;
           user_id?: string;

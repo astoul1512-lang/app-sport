@@ -25,7 +25,17 @@ set
   muscle_level_goal = 2
 where silhouette_goal is not null;
 
--- 2) Séances : prévue au planning ou ajoutée en plus, et ciblage choisi.
+-- 2) Séances : prévue au planning ou ajoutée en plus, ciblage choisi,
+-- et séance « passée » (sans culpabiliser : la suite s'adapte).
 alter table public.sessions
   add column origin text check (origin in ('planned', 'extra')),
-  add column focus text;
+  add column focus text,
+  add column skipped_at timestamptz;
+
+-- Un jour « au choix le jour même » se décide au moment de la séance :
+-- la contrainte sur kind accepte la nouvelle valeur 'any'.
+alter table public.sessions
+  drop constraint sessions_kind_check;
+
+alter table public.sessions
+  add constraint sessions_kind_check check (kind in ('strength', 'run', 'activity', 'any'));

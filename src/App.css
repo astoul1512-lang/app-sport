@@ -389,6 +389,136 @@
   font-size: 0.85rem;
 }
 
+/* Accueil : semaine, carte séance, jauges, bulles d'aide */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.semaine {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.semaine__jour {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--bordure);
+  color: var(--texte-secondaire);
+  font-weight: 600;
+}
+
+.semaine__jour--planned {
+  border-color: var(--effort);
+  color: var(--texte);
+}
+
+.semaine__jour--done {
+  background: var(--effort);
+  border-color: var(--effort);
+  color: var(--fond);
+}
+
+.semaine__jour--missed,
+.semaine__jour--skipped {
+  opacity: 0.45;
+}
+
+.semaine__jour--aujourdhui {
+  outline: 2px solid var(--repos);
+  outline-offset: 1px;
+}
+
+.seance-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--effort);
+}
+
+.seance-carte h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.seance-carte__type {
+  margin: 0;
+  font-weight: 600;
+}
+
+.seance-carte__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seance-carte__actions .bouton {
+  flex: 1 1 40%;
+}
+
+.jauge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jauge__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.jauge__piste {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--fond);
+  overflow: hidden;
+}
+
+.jauge__barre {
+  height: 100%;
+  background: var(--effort);
+  transition: width 0.3s ease;
+}
+
+.aide {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  right: 16px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--effort);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.4);
+}
+
+.aide__titre {
+  margin: 0;
+  font-weight: 700;
+}
+
+.aide__corps {
+  margin: 0;
+  color: var(--texte-secondaire);
+}
+
 /* Cartes d'objectif */
 
 .cartes-objectif {
