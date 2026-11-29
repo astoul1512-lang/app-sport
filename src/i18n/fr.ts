@@ -393,6 +393,15 @@ export const fr = {
       semaineProchaine:
         "La semaine en cours garde son programme : le changement s'applique à partir de lundi prochain.",
     },
+    seancesSection: {
+      titre: "Séances",
+      voix: "Annonces vocales",
+      voixOn: "Activées",
+      voixOff: "Coupées",
+      volume: "Volume des bips",
+      volumes: { coupe: "Coupé", moyen: "Moyen", fort: "Fort" },
+      preparation: "Décompte avant chaque séance",
+    },
     affichage: {
       titre: "Affichage",
       theme: "Thème",

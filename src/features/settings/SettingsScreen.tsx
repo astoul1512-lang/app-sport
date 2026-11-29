@@ -10,6 +10,7 @@ import { fr } from "../../i18n/fr";
 import { PasswordField } from "../../components/PasswordField";
 import { PlanningEditor } from "../../components/PlanningEditor";
 import { parseAvailability, type DaySlot } from "../../domain/planning";
+import { readSeanceSettings, type SeanceSettings } from "../../lib/seance-settings";
 import { siteUrl, supabase } from "../../lib/supabase";
 import { applyTheme, isTheme, type Theme } from "../../lib/theme";
 import { useAuth } from "../auth/auth-context";
@@ -23,6 +24,7 @@ export function SettingsScreen() {
       <h1>{t.titre}</h1>
       <ProfileSection />
       <PlanningSection />
+      <SeancesSection />
       <DisplaySection />
       <AccountSection />
       <PrivacySection />
@@ -188,6 +190,84 @@ function PlanningSection() {
       <button className="bouton bouton--secondaire" type="button" onClick={() => void save()}>
         {fr.commun.enregistrer}
       </button>
+    </section>
+  );
+}
+
+function SeancesSection() {
+  const { profile, refreshProfile } = useAuth();
+  const settings = (profile?.settings ?? {}) as Record<string, unknown>;
+  const current = readSeanceSettings(settings);
+  const [error, setError] = useState<string>();
+
+  async function update(patch: Partial<SeanceSettings>) {
+    if (!profile) return;
+    setError(undefined);
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ settings: { ...settings, seance: { ...current, ...patch } } })
+      .eq("user_id", profile.user_id);
+    if (updateError) {
+      setError(fr.commun.erreurInattendue);
+      return;
+    }
+    await refreshProfile();
+  }
+
+  const s = t.seancesSection;
+  return (
+    <section className="reglages__section">
+      <h2>{s.titre}</h2>
+      <p className="champ__label">{s.voix}</p>
+      <div className="chips" role="radiogroup" aria-label={s.voix}>
+        {([true, false] as const).map((value) => (
+          <button
+            key={String(value)}
+            type="button"
+            role="radio"
+            aria-checked={current.voice === value}
+            className={`chip${current.voice === value ? " chip--actif" : ""}`}
+            onClick={() => void update({ voice: value })}
+          >
+            {value ? s.voixOn : s.voixOff}
+          </button>
+        ))}
+      </div>
+      <p className="champ__label">{s.volume}</p>
+      <div className="chips" role="radiogroup" aria-label={s.volume}>
+        {(["coupe", "moyen", "fort"] as const).map((volume) => (
+          <button
+            key={volume}
+            type="button"
+            role="radio"
+            aria-checked={current.volume === volume}
+            className={`chip${current.volume === volume ? " chip--actif" : ""}`}
+            onClick={() => void update({ volume })}
+          >
+            {s.volumes[volume]}
+          </button>
+        ))}
+      </div>
+      <p className="champ__label">{s.preparation}</p>
+      <div className="chips" role="radiogroup" aria-label={s.preparation}>
+        {([5, 10, 15] as const).map((seconds) => (
+          <button
+            key={seconds}
+            type="button"
+            role="radio"
+            aria-checked={current.prepSeconds === seconds}
+            className={`chip${current.prepSeconds === seconds ? " chip--actif" : ""}`}
+            onClick={() => void update({ prepSeconds: seconds })}
+          >
+            {seconds} s
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="formulaire__erreur" role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
