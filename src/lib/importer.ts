@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from "react";
-import { detectMargins } from "../domain/crop";
 import { parseFilename, titleKey } from "../domain/filename";
-import { packBlobs } from "../domain/pack";
-import type { PageInfo, VolumeKind } from "../domain/types";
+import type { VolumeKind } from "../domain/types";
 import { uploadPending } from "./cloud";
-import { db, toStored } from "./db";
+import { db } from "./db";
+import { renderPages } from "./render";
 import { getSettings } from "./settings";
 import { openSource, PasswordNeeded } from "./source";
 import { getState, liveSeries, put, setLocalCount } from "./store";
@@ -140,69 +139,13 @@ async function cleanup(id: string): Promise<void> {
   await d.delete("pages", IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]));
 }
 
-const encode = (c: HTMLCanvasElement, type: string, q: number) =>
-  new Promise<Blob>((ok, ko) =>
-    c.toBlob((b) => (b ? ok(b) : ko(new Error("Mémoire insuffisante pour cette page."))), type, q),
-  );
-
-function shrink(from: HTMLCanvasElement, width: number, maxHeight = Infinity): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = Math.min(width, from.width);
-  const full = Math.round((from.height * c.width) / from.width);
-  c.height = Math.max(1, Math.min(full, maxHeight));
-  const ctx = c.getContext("2d", { willReadFrequently: true })!;
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(from, 0, 0, c.width, full);
-  return c;
-}
-
-const QUALITY = { light: 0.72, standard: 0.8, max: 0.88 } as const;
-
 async function importOne(item: ImportItem): Promise<void> {
   const { quality, defaultDirection } = getSettings();
   const source = await openSource(item.file, quality, item.password);
-  const d = await db();
-  const canvas = document.createElement("canvas");
-  const pages: PageInfo[] = [];
-  const thumbs: Uint8Array[] = [];
-  let bytes = 0;
-  let type = "image/webp";
-  try {
-    for (let n = 0; n < source.count; n++) {
-      if (!items.some((i) => i.id === item.id)) return;
-      await source.draw(n, canvas);
-      let blob = await encode(canvas, type, QUALITY[quality]);
-      if (blob.type !== type) {
-        // Safari ne sait pas écrire de WebP : JPEG pour tout le tome.
-        type = "image/jpeg";
-        blob = await encode(canvas, type, QUALITY[quality]);
-      }
-      await d.put("pages", await toStored(blob), [item.id, n]);
-      bytes += blob.size;
-
-      const small = shrink(canvas, 400);
-      const px = small.getContext("2d")!.getImageData(0, 0, small.width, small.height);
-      const margins = detectMargins(px.data, small.width, small.height);
-      pages.push([canvas.width, canvas.height, ...margins].map((x) => +x.toFixed(4)) as PageInfo);
-
-      const thumb = await encode(shrink(small, 140, 280), "image/jpeg", 0.7);
-      thumbs.push(new Uint8Array(await thumb.arrayBuffer()));
-      if (n === 0) {
-        const cover = await encode(shrink(canvas, 480, 960), "image/jpeg", 0.82);
-        await d.put("covers", await toStored(cover), item.id);
-      }
-      editImport(item.id, { done: n + 1, total: source.count });
-    }
-  } finally {
-    canvas.width = canvas.height = 0;
-    await source.close();
-  }
-  const packed = packBlobs(thumbs);
-  await d.put(
-    "thumbs",
-    { d: packed.buffer as ArrayBuffer, t: "application/octet-stream" },
-    item.id,
+  const made = await renderPages(item.id, source, quality, (done, total) =>
+    editImport(item.id, { done, total }),
   );
+  const { pages } = made;
 
   // Relire la saisie : elle a pu être corrigée pendant l'attente.
   const now = items.find((i) => i.id === item.id) ?? item;
@@ -234,8 +177,8 @@ async function importOne(item: ImportItem): Promise<void> {
     number: now.number,
     page_count: pages.length,
     pages,
-    bytes,
-    ext: type === "image/webp" ? "webp" : "jpg",
+    bytes: made.bytes,
+    ext: made.ext,
     source_hash: item.hash,
     shift_spreads: false,
     in_cloud: false,

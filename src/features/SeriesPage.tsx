@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { formatBytes, plural } from "../domain/format";
 import { titleKey } from "../domain/filename";
 import type { Series, Volume, VolumeKind } from "../domain/types";
-import { fractionRead, nextToRead, volumeLabel } from "../domain/volumes";
+import { countLabel, fractionRead, nextToRead, volumeLabel } from "../domain/volumes";
 import { deleteVolume, downloadVolume, freeVolume, uploadVolume, useCloud } from "../lib/cloud";
 import { coverOf, isOffline, liveSeries, patch, put, useStore, volumesOf } from "../lib/store";
 import { useSync } from "../lib/sync";
@@ -72,7 +72,7 @@ export function SeriesPage({ onImport }: { onImport: () => void }) {
           <h1>{series.title}</h1>
           {series.author && <p className="author">{series.author}</p>}
           <p>
-            {plural(volumes.length, "tome")}, {formatBytes(bytes)}
+            {countLabel(volumes)}, {formatBytes(bytes)}
           </p>
           {series.description && <p className="description">{series.description}</p>}
           {series.tags.length > 0 && (
@@ -167,7 +167,7 @@ export function SeriesPage({ onImport }: { onImport: () => void }) {
           className="btn danger"
           onClick={() =>
             setConfirm({
-              text: `Supprimer « ${series.title} » et ses ${plural(volumes.length, "tome")} de tous tes appareils ?`,
+              text: `Supprimer « ${series.title} » et ses ${countLabel(volumes)} de tous tes appareils ?`,
               volumes,
               series,
             })

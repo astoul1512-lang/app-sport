@@ -1,12 +1,16 @@
+import { planSlices, type Slice } from "../domain/slices";
+import type { Volume } from "../domain/types";
+import { loadPage } from "./cloud";
 import { loadPdfJs, PDFJS, type PdfDocument } from "./pdfjs";
 import type { Settings } from "./settings";
 import { openArchive } from "./zip";
 
 /** Un fichier ouvert, prêt à dessiner ses pages une par une. */
 export type Source = {
-  count: number;
+  /** Les vraies pages : une image qui en contient plusieurs est déjà découpée. */
+  pages: Slice[];
   /** Dessine la page dans le canevas. */
-  draw(n: number, canvas: HTMLCanvasElement): Promise<void>;
+  draw(page: Slice, canvas: HTMLCanvasElement): Promise<void>;
   close(): Promise<void>;
 };
 
@@ -81,18 +85,26 @@ async function openPdf(file: File, q: Settings["quality"], password?: string): P
     page.cleanup();
   }
 
+  const sizes: [number, number][] = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const { width, height } = (await doc.getPage(n)).getViewport({ scale: 1 });
+    sizes.push([width, height]);
+  }
+
   return {
-    count: doc.numPages,
-    async draw(n, canvas) {
-      const page = await doc.getPage(n + 1);
-      const size = page.getViewport({ scale: 1 });
-      const scale = renderScale(size.width, size.height, native || Infinity, q);
-      const viewport = page.getViewport({ scale });
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
+    pages: planSlices(sizes),
+    async draw({ src, part, parts }, canvas) {
+      const page = await doc.getPage(src + 1);
+      const [width, full] = sizes[src]!;
+      const height = full / parts;
+      const scale = renderScale(width, height, native || Infinity, q);
+      const viewport = page.getViewport({ scale, offsetY: -part * height * scale });
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
       // « print » : le rendu continue même si l'onglet passe en arrière-plan.
       await page.render({ canvas, viewport, intent: "print", background: "#fff" }).promise;
-      page.cleanup();
+      // L'image d'origine reste en mémoire tant qu'il en reste des pages à tirer.
+      if (part === parts - 1) page.cleanup();
     },
     close: () => task.destroy(),
   };
@@ -105,23 +117,76 @@ async function openZip(file: File, q: Settings["quality"]): Promise<Source> {
     .filter((e) => IMAGE.test(e.name) && !/(^|\/)(__MACOSX|\.)/.test(e.name))
     .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
   if (!entries.length) throw new Error("Aucune image dans cette archive.");
-  return {
-    count: entries.length,
-    async draw(n, canvas) {
-      const { name, read } = entries[n]!;
-      const bitmap = await createImageBitmap(await read()).catch(() => {
+  return fromImages(
+    entries.map(({ name, read }) => async () => {
+      try {
+        return await createImageBitmap(await read());
+      } catch {
         throw new Error(`Image illisible : ${name}`);
-      });
-      const scale = renderScale(bitmap.width, bitmap.height, 1, q);
-      canvas.width = Math.round(bitmap.width * scale);
-      canvas.height = Math.round(bitmap.height * scale);
+      }
+    }),
+    q,
+  );
+}
+
+/** Un tome déjà importé, relu depuis ses propres images pour le remettre en page. */
+export function openStored(v: Volume, q: Settings["quality"]): Promise<Source> {
+  return fromImages(
+    v.pages.map((_, n) => async () => createImageBitmap(await loadPage(v, n))),
+    q,
+    v.pages.map(([w, h]) => [w, h]),
+  );
+}
+
+async function fromImages(
+  load: (() => Promise<ImageBitmap>)[],
+  q: Settings["quality"],
+  known?: [number, number][],
+): Promise<Source> {
+  // Une seule image ouverte à la fois : elles pèsent lourd une fois décompressées.
+  let open: { n: number; image: ImageBitmap } | null = null;
+  const get = async (n: number) => {
+    if (open?.n !== n) {
+      open?.image.close();
+      open = null;
+      open = { n, image: await load[n]!() };
+    }
+    return open.image;
+  };
+  const sizes = known ?? [];
+  if (!known)
+    for (let n = 0; n < load.length; n++) {
+      const { width, height } = await get(n);
+      sizes.push([width, height]);
+    }
+  return {
+    pages: planSlices(sizes),
+    async draw({ src, part, parts }, canvas) {
+      const image = await get(src);
+      const height = image.height / parts;
+      const scale = renderScale(image.width, height, 1, q);
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(height * scale);
       const ctx = canvas.getContext("2d")!;
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      bitmap.close();
+      ctx.drawImage(
+        image,
+        0,
+        part * height,
+        image.width,
+        height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
     },
-    close: () => Promise.resolve(),
+    close() {
+      open?.image.close();
+      open = null;
+      return Promise.resolve();
+    },
   };
 }

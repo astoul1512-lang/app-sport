@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import { detectMargins } from "./crop";
 import { parseFilename, titleKey } from "./filename";
 import { packBlobs, unpackBlobs } from "./pack";
+import { planSlices } from "./slices";
 import { buildSpreads, layoutSpread, pageBox, spreadIndexOf } from "./spreads";
 import { dayKey, lastDays, streak } from "./stats";
 import type { PageInfo, Progress, ReadingDay, Volume } from "./types";
-import { compareVolumes, fractionRead, nextToRead, volumeLabel } from "./volumes";
+import { compareVolumes, countLabel, fractionRead, nextToRead, volumeLabel } from "./volumes";
 
 describe("nom de fichier", () => {
   it.each([
@@ -124,4 +125,39 @@ describe("tomes", () => {
     m.set("c", prog("c", 3));
     expect(nextToRead(vols, (id) => m.get(id))?.id).toBe("c");
   });
+});
+
+describe("images collées", () => {
+  const parts = (sizes: [number, number][]) => planSlices(sizes).map((s) => s.parts);
+  it("retrouve les pages d'une image géante, arrondis compris", () => {
+    const plan = planSlices([
+      [840, 1200],
+      [837, 19124],
+      [1687, 1200],
+      [840, 7200],
+    ]);
+    expect(plan).toHaveLength(1 + 16 + 1 + 6);
+    expect(plan[1]).toEqual({ src: 1, part: 0, parts: 16 });
+    expect(plan[17]).toEqual({ src: 2, part: 0, parts: 1 });
+  });
+  it("laisse entières les bandes verticales et les pages un peu hautes", () => {
+    expect(
+      parts([
+        [800, 6000],
+        [800, 9500],
+      ]),
+    ).toEqual([1, 1]);
+    expect(
+      parts([
+        [840, 1200],
+        [840, 2050],
+      ]),
+    ).toEqual([1, 1]);
+  });
+});
+
+it("compte en tomes ou en chapitres", () => {
+  expect(countLabel([{ kind: "chapter" }, { kind: "chapter" }])).toBe("2 chapitres");
+  expect(countLabel([{ kind: "volume" }])).toBe("1 tome");
+  expect(countLabel([{ kind: "volume" }, { kind: "chapter" }])).toBe("2 tomes et chapitres");
 });
