@@ -236,6 +236,10 @@ input[type="range"] {
 }
 
 /* Cadre */
+#root {
+  /* L'en-tête va jusqu'aux bords : 100vw compte la barre de défilement, on coupe l'excédent. */
+  overflow-x: clip;
+}
 .shell {
   max-width: 1200px;
   margin: 0 auto;
