@@ -36,6 +36,8 @@ body {
 }
 html {
   background: var(--bg);
+  /* App installée sur iPhone : une page courte laisse sinon une bande vide sous la barre du bas. */
+  min-height: calc(100% + env(safe-area-inset-top, 0px));
 }
 /* Les deux lueurs d'ambiance, fixes derrière tout le reste. */
 body::before {
@@ -241,6 +243,7 @@ input[type="range"] {
   overflow-x: clip;
 }
 .shell {
+  min-height: 100lvh;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 max(1rem, env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom))
@@ -329,7 +332,8 @@ main > h2 {
 .resume {
   position: relative;
   display: grid;
-  min-height: 340px;
+  /* L'image suit la largeur de l'écran, sans dépasser la moitié de sa hauteur. */
+  min-height: min(105vw, 52svh);
   border: 1px solid var(--edge);
   border-radius: 18px;
   overflow: hidden;
@@ -407,8 +411,8 @@ main > h2 {
 }
 .covers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(140px, 45%), 1fr));
-  gap: 1.5rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 1.25rem 0.75rem;
 }
 .covers a {
   display: grid;

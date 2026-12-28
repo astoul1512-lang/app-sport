@@ -32,7 +32,8 @@ class Database {
   private store = (name: Name) => this.raw.transaction(name).objectStore(name);
   private write(name: Name, work: (s: IDBObjectStore) => void): Promise<void> {
     return new Promise((ok, ko) => {
-      const tx = this.raw.transaction(name, "readwrite");
+      // « strict » : terminé veut dire écrit sur le disque, pas seulement en attente.
+      const tx = this.raw.transaction(name, "readwrite", { durability: "strict" });
       tx.oncomplete = () => ok();
       tx.onerror = tx.onabort = () => ko(tx.error ?? new Error("Écriture impossible"));
       work(tx.objectStore(name));
@@ -69,6 +70,7 @@ export function db(): Promise<Database> {
 
 export const getMeta = async <T>(key: string) =>
   (await (await db()).get("meta", key)) as T | undefined;
+export const removeMeta = async (key: string) => (await db()).delete("meta", key);
 export const setMeta = async (key: string, value: unknown) => (await db()).put("meta", value, key);
 
 export const pageRange = (id: string) => IDBKeyRange.bound([id, 0], [id, Number.MAX_SAFE_INTEGER]);
