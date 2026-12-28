@@ -1,11 +1,11 @@
 import type { Volume } from "../domain/types";
 import { useCover } from "../lib/pageCache";
 
-/** Avancement tramé : la partie lue est imprimée en points d'encre. */
+/** Avancement : bleu en cours, vert une fois terminé. */
 export function Tone({ value, label }: { value: number; label: string }) {
   return (
     <div
-      className="tone"
+      className={value >= 1 ? "tone done" : "tone"}
       role="progressbar"
       aria-label={label}
       aria-valuenow={Math.round(value * 100)}

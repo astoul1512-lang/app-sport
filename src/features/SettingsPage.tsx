@@ -40,16 +40,6 @@ export function SettingsPage() {
         imports.
       </p>
       <h2>Application</h2>
-      <Segmented
-        label="Papier"
-        value={st.theme}
-        options={[
-          ["auto", "Comme l'appareil"],
-          ["jour", "Rose"],
-          ["nuit", "Nuit"],
-        ]}
-        onChange={(theme) => setSettings({ theme })}
-      />
       <Toggle
         label="Garder l'écran allumé pendant la lecture"
         value={st.keepAwake}

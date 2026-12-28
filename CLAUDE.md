@@ -10,6 +10,12 @@ Lecteur de mangas personnel (PWA). Vite, React, TypeScript strict, IndexedDB, Su
 - `src/features/` : écrans. Le lecteur est dans `reader/` (`Paged` par page, `Strip` en bande).
 - `e2e/` : parcours complets contre `fake-server.ts`, qui imite les règles de la migration.
 
+## Apparence
+
+Même langage que Mes Séries (`astoul1512-lang/mes-series`) : fond `#07070a` à deux lueurs, accent
+`#3d8bff`, dégradé sur l'action principale et l'état actif, police système. Thème sombre seulement.
+Les jetons sont en tête de `src/styles.css`.
+
 ## Principes
 
 - **L'appareil d'abord** : toute écriture va dans IndexedDB puis part au serveur. L'app doit marcher
@@ -28,7 +34,7 @@ Lecteur de mangas personnel (PWA). Vite, React, TypeScript strict, IndexedDB, Su
 
 ## Dépendances
 
-`scripts/assets.mjs` récupère pdf.js et les polices au build, à la version et à l'empreinte notées
+`scripts/assets.mjs` récupère pdf.js au build, à la version et à l'empreinte notées
 dans `scripts/vendor.json`, puis les copie dans `public/` (jamais commité). Les autres dépendances
 sont dans `package.json`.
 

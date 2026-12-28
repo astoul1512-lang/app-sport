@@ -9,7 +9,6 @@ import { SeriesPage } from "./features/SeriesPage";
 import { SettingsPage } from "./features/SettingsPage";
 import { addFiles, useImports } from "./lib/importer";
 import { useCloud } from "./lib/cloud";
-import { useSettings } from "./lib/settings";
 import { useStore } from "./lib/store";
 import { useSync } from "./lib/sync";
 import { Icon, type IconName } from "./ui/Icon";
@@ -21,12 +20,8 @@ const TABS: [string, IconName, string][] = [
 ];
 
 export function App() {
-  const { theme } = useSettings();
   const { ready } = useStore();
   const [importing, setImporting] = useState(false);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
 
   // Déposer des fichiers n'importe où ouvre l'import.
   useEffect(() => {

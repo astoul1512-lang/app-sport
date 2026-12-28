@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Sous la limite du job, pour obtenir un rapport plutôt qu'une coupure muette.
+  globalTimeout: process.env.CI ? 480_000 : 0,
   reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
     baseURL: "http://localhost:4173",

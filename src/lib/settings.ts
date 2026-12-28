@@ -3,7 +3,6 @@ import type { Fit } from "../domain/spreads";
 import type { Direction } from "../domain/types";
 
 export type Settings = {
-  theme: "auto" | "jour" | "nuit";
   layout: "auto" | "single" | "double";
   fit: Fit;
   crop: boolean;
@@ -25,7 +24,6 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
-  theme: "auto",
   layout: "auto",
   fit: "page",
   crop: false,
