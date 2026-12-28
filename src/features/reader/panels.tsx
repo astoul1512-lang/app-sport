@@ -8,10 +8,14 @@ import { Dialog } from "../../ui/Dialog";
 import { DIRECTIONS } from "../../ui/directions";
 import { Icon } from "../../ui/Icon";
 
-export function SettingsPanel(props: { series: Series; volume: Volume; onClose: () => void }) {
-  const { series, volume } = props;
+export function SettingsPanel(props: {
+  series: Series;
+  volume: Volume;
+  strip: boolean;
+  onClose: () => void;
+}) {
+  const { series, volume, strip } = props;
   const st = useSettings();
-  const strip = series.direction === "webtoon";
   return (
     <Dialog title="Réglages de lecture" onClose={props.onClose}>
       <Segmented
@@ -19,6 +23,31 @@ export function SettingsPanel(props: { series: Series; volume: Volume; onClose: 
         value={series.direction}
         options={DIRECTIONS}
         onChange={(direction) => void patch("series", series.id, { direction })}
+      />
+      {series.direction !== "webtoon" && (
+        <>
+          <Segmented
+            label="Pages affichées"
+            value={st.layout}
+            options={[
+              ["auto", "Auto"],
+              ["single", "Une"],
+              ["double", "Deux"],
+              ["scroll", "Défiler"],
+            ]}
+            onChange={(layout) => setSettings({ layout })}
+          />
+          <p className="hint">
+            Auto : une page à la verticale, défilement vers le bas quand le téléphone est à
+            l'horizontale, deux pages sur grand écran.
+          </p>
+        </>
+      )}
+      <Toggle
+        label="Enchaîner les tomes"
+        hint="Le suivant s'ouvre tout seul après la dernière page"
+        value={st.chain}
+        onChange={(chain) => setSettings({ chain })}
       />
       {strip ? (
         <>
@@ -51,16 +80,6 @@ export function SettingsPanel(props: { series: Series; volume: Volume; onClose: 
         </>
       ) : (
         <>
-          <Segmented
-            label="Pages affichées"
-            value={st.layout}
-            options={[
-              ["auto", "Selon l'écran"],
-              ["single", "Une"],
-              ["double", "Deux"],
-            ]}
-            onChange={(layout) => setSettings({ layout })}
-          />
           <Segmented
             label="Ajuster"
             value={st.fit}

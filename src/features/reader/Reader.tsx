@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { buildSpreads, spreadIndexOf } from "../../domain/spreads";
 import type { Series, Volume } from "../../domain/types";
 import { volumeLabel } from "../../domain/volumes";
@@ -21,8 +21,14 @@ export type ViewHandle = {
   zoom: (factor: number) => void;
 };
 
+function measureScreen(): "portrait" | "landscape" | "phone-landscape" {
+  if (innerWidth <= innerHeight) return "portrait";
+  return innerHeight < 520 ? "phone-landscape" : "landscape";
+}
+
 export function ReaderPage() {
   const { id } = useParams();
+  const chained = (useLocation().state as { chained?: boolean } | null)?.chained === true;
   const [params] = useSearchParams();
   const s = useStore();
   const { session } = useSync();
@@ -51,16 +57,18 @@ export function ReaderPage() {
       </section>
     );
   }
-  if (ready !== id) return <div className="reader bg-noir" />;
+  // En enchaînant, pas d'attente : la progression vient d'être synchronisée.
+  if (ready !== id && !chained) return <div className="reader bg-noir" />;
   const asked = Number(params.get("page"));
   const p = s.progress.get(volume.id);
   const last = volume.page_count - 1;
   const saved = p && !(p.finished && p.page >= last - 1) ? p.page : 0;
   const start = Math.min(last, Math.max(0, asked ? asked - 1 : saved));
-  return <Reader key={volume.id} volume={volume} series={series} start={start} />;
+  return <Reader key={volume.id} volume={volume} series={series} start={start} chained={chained} />;
 }
 
-function Reader({ volume, series, start }: { volume: Volume; series: Series; start: number }) {
+function Reader(props: { volume: Volume; series: Series; start: number; chained: boolean }) {
+  const { volume, series, start } = props;
   const s = useStore();
   const st = useSettings();
   const navigate = useNavigate();
@@ -71,13 +79,17 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
   const [panel, setPanel] = useState<"" | "settings" | "thumbs" | "marks" | "keys">("");
   const [ended, setEnded] = useState(false);
   const [auto, setAuto] = useState(false);
-  const [landscape, setLandscape] = useState(() => innerWidth > innerHeight);
-  const [toast, setToast] = useState("");
+  const [screen, setScreen] = useState(measureScreen);
+  const [toast, setToast] = useState(props.chained ? volumeLabel(volume) : "");
   const touch = useTracker(page);
 
-  const strip = series.direction === "webtoon";
+  const strip =
+    series.direction === "webtoon" ||
+    st.layout === "scroll" ||
+    (st.layout === "auto" && screen === "phone-landscape");
   const rtl = series.direction === "rtl";
-  const double = !strip && (st.layout === "double" || (st.layout === "auto" && landscape));
+  const double =
+    !strip && (st.layout === "double" || (st.layout === "auto" && screen === "landscape"));
   const spreads = useMemo(
     () => buildSpreads(volume.pages, double, volume.shift_spreads),
     [volume.pages, double, volume.shift_spreads],
@@ -131,7 +143,7 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
 
   /* Environnement */
   useEffect(() => {
-    const f = () => setLandscape(innerWidth > innerHeight);
+    const f = () => setScreen(measureScreen());
     addEventListener("resize", f);
     return () => removeEventListener("resize", f);
   }, []);
@@ -158,10 +170,16 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
     touch();
     const target = spreads[index + delta];
     if (target) setPage(target[0]!);
-    else if (delta > 0) setEnded(true);
+    else if (delta > 0) finish();
     else setToast("C'est la première page");
   };
-  const open = (v: Volume | undefined) => v && void navigate(`/lire/${v.id}`, { replace: true });
+  const open = (v: Volume | undefined, chained = false) =>
+    v && void navigate(`/lire/${v.id}`, { replace: true, state: { chained } });
+  /** Après la dernière page : le tome suivant, ou l'écran de fin. */
+  function finish() {
+    if (nextVolume && st.chain) open(nextVolume, true);
+    else setEnded(true);
+  }
   const step = (delta: 1 | -1) => {
     touch();
     if (!ended) return view.current?.step(delta);
@@ -258,11 +276,28 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
             volume={volume}
             page={page}
             crop={st.crop}
-            width={st.stripWidth}
+            // À l'horizontale sur un téléphone, la page prend toute la largeur.
+            width={screen === "phone-landscape" ? Infinity : st.stripWidth}
             gap={st.stripGap}
             speed={auto && !ended && !panel ? st.scrollSpeed : 0}
             onPage={setPage}
-            onEnd={() => setEnded(true)}
+            onEnd={finish}
+            chain={st.chain && !!nextVolume}
+            footer={
+              <>
+                <h2>{volumeLabel(volume)} terminé</h2>
+                {nextVolume ? (
+                  <button className="btn primary" onClick={() => open(nextVolume, true)}>
+                    Lire {volumeLabel(nextVolume).toLowerCase()}
+                  </button>
+                ) : (
+                  <button className="btn" onClick={leave}>
+                    Retour à la série
+                  </button>
+                )}
+                {nextVolume && st.chain && <p className="hint">ou continue de défiler</p>}
+              </>
+            }
             onMenu={() => setMenu(!menu)}
             onActivity={touch}
           />
@@ -362,7 +397,7 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
         </div>
       </footer>
 
-      {(ended || (strip && reachedEnd && menu)) && (
+      {ended && (
         <div className="ending" role="dialog" aria-label="Fin du tome">
           <h2>{volumeLabel(volume)} terminé</h2>
           {nextVolume ? (
@@ -387,7 +422,7 @@ function Reader({ volume, series, start }: { volume: Volume; series: Series; sta
       </p>
 
       {panel === "settings" && (
-        <SettingsPanel series={series} volume={volume} onClose={() => setPanel("")} />
+        <SettingsPanel series={series} volume={volume} strip={strip} onClose={() => setPanel("")} />
       )}
       {panel === "thumbs" && (
         <ThumbsPanel
