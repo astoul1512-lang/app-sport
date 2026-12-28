@@ -3,7 +3,10 @@ import type { Fit } from "../domain/spreads";
 import type { Direction } from "../domain/types";
 
 export type Settings = {
-  layout: "auto" | "single" | "double";
+  /** auto : une page, deux sur grand écran, défilement sur un téléphone à l'horizontale. */
+  layout: "auto" | "single" | "double" | "scroll";
+  /** Passer au tome suivant sans écran intermédiaire. */
+  chain: boolean;
   fit: Fit;
   crop: boolean;
   background: "noir" | "gris" | "blanc";
@@ -25,6 +28,7 @@ export type Settings = {
 
 export const DEFAULTS: Settings = {
   layout: "auto",
+  chain: true,
   fit: "page",
   crop: false,
   background: "noir",
