@@ -153,6 +153,27 @@ function Account() {
     );
   }
 
+  if (!sync.known) return <div className="panel">Lecture de ta connexion</div>;
+  if (sync.account && !sync.recovery) {
+    return (
+      <div className="panel">
+        <p>
+          <strong>{sync.account}</strong>
+          <br />
+          Tu es connecté. Le serveur ne répond pas encore, la synchronisation reprendra toute seule.
+        </p>
+        <div className="actions">
+          <button className="btn" onClick={() => void syncNow()}>
+            Réessayer
+          </button>
+          <button className="link" onClick={() => void signOut()}>
+            Se déconnecter
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form className="panel form" onSubmit={(e) => void submit(e)}>
       <p>

@@ -9,6 +9,8 @@ import { supabase } from "./lib/supabase";
 import { onSynced, startSync, syncNow } from "./lib/sync";
 
 async function start() {
+  // Demander au système de ne pas purger la bibliothèque ni la connexion.
+  void navigator.storage?.persist?.();
   startSync();
   onSynced(() => void emptyTrash().then(uploadPending));
   // Un lien « mot de passe oublié » arrive avec ses jetons après le # : les lire avant le routeur.

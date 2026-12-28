@@ -23,7 +23,8 @@ export class FakeServer {
 
       if (url.pathname === "/auth/v1/token") {
         const { password } = req.postDataJSON() as { password: string };
-        if (password !== "bon-mot-de-passe")
+        const renewal = url.searchParams.get("grant_type") === "refresh_token";
+        if (!renewal && password !== "bon-mot-de-passe")
           return json({ code: "invalid_credentials", message: "Invalid login credentials" }, 400);
         const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
         const exp = Math.floor(Date.now() / 1000) + 36000;
