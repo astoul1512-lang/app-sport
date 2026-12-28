@@ -23,3 +23,6 @@ supabase/.temp/
 # Divers
 .DS_Store
 *.local
+
+# Générés par scripts/assets.mjs
+public/
