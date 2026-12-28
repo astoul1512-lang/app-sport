@@ -97,9 +97,9 @@ export function Library({ onImport }: { onImport: () => void }) {
         <label className="select">
           <span className="sr">Trier par</span>
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="recent">Activité récente</option>
+            <option value="recent">Récents</option>
             <option value="title">Titre</option>
-            <option value="added">Ajout récent</option>
+            <option value="added">Ajouts</option>
           </select>
         </label>
       </div>

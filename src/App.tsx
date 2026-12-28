@@ -1,104 +1,128 @@
-import { useEffect } from "react";
-import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { HashRouter, NavLink, Outlet, Route, Routes, useNavigate } from "react-router-dom";
 import { useRegisterSW } from "virtual:pwa-register/react";
-import { fr } from "./i18n/fr";
-import { applyTheme, isTheme } from "./lib/theme";
-import { useAuth } from "./features/auth/auth-context";
-import { AuthProvider } from "./features/auth/AuthProvider";
-import { GuardedRoutes, RootRedirect } from "./features/auth/guards";
-import { WelcomeScreen } from "./features/auth/WelcomeScreen";
-import { SignUpScreen } from "./features/auth/SignUpScreen";
-import { ConfirmEmailScreen } from "./features/auth/ConfirmEmailScreen";
-import { SignInScreen } from "./features/auth/SignInScreen";
-import { ForgotPasswordScreen } from "./features/auth/ForgotPasswordScreen";
-import { ResetPasswordScreen } from "./features/auth/ResetPasswordScreen";
-import { OnboardingScreen } from "./features/onboarding/OnboardingScreen";
-import { HomeScreen } from "./features/home/HomeScreen";
-import { SettingsScreen } from "./features/settings/SettingsScreen";
-import { AppLayout } from "./features/shell/AppLayout";
-import { SessionsScreen } from "./features/sessions/SessionsScreen";
-import { AddSessionScreen } from "./features/sessions/AddSessionScreen";
-import { DeclareActivityScreen } from "./features/sessions/DeclareActivityScreen";
-import { RunScreen } from "./features/run/RunScreen";
-import { ProgressScreen } from "./features/progress/ProgressScreen";
-import { ProfileScreen } from "./features/profile/ProfileScreen";
-import { EditProfileScreen } from "./features/profile/EditProfileScreen";
-import { PrivacyPolicyScreen } from "./features/legal/PrivacyPolicyScreen";
-import { TermsScreen } from "./features/legal/TermsScreen";
-import "./App.css";
+import { Activity } from "./features/Activity";
+import { ImportPanel } from "./features/ImportPanel";
+import { Library } from "./features/Library";
+import { ReaderPage } from "./features/reader/Reader";
+import { SeriesPage } from "./features/SeriesPage";
+import { SettingsPage } from "./features/SettingsPage";
+import { addFiles, useImports } from "./lib/importer";
+import { useCloud } from "./lib/cloud";
+import { useSettings } from "./lib/settings";
+import { useStore } from "./lib/store";
+import { useSync } from "./lib/sync";
+import { Icon, type IconName } from "./ui/Icon";
 
-function UpdateBanner() {
-  const {
-    needRefresh: [needRefresh],
-    updateServiceWorker,
-  } = useRegisterSW();
+const TABS: [string, IconName, string][] = [
+  ["/", "shelf", "Bibliothèque"],
+  ["/activite", "chart", "Activité"],
+  ["/reglages", "gear", "Réglages"],
+];
 
-  if (!needRefresh) return null;
+export function App() {
+  const { theme } = useSettings();
+  const { ready } = useStore();
+  const [importing, setImporting] = useState(false);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // Déposer des fichiers n'importe où ouvre l'import.
+  useEffect(() => {
+    const over = (e: DragEvent) => e.dataTransfer?.types.includes("Files") && e.preventDefault();
+    const drop = (e: DragEvent) => {
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (!files.length) return;
+      e.preventDefault();
+      setImporting(true);
+      void addFiles(files);
+    };
+    addEventListener("dragover", over);
+    addEventListener("drop", drop);
+    return () => {
+      removeEventListener("dragover", over);
+      removeEventListener("drop", drop);
+    };
+  }, []);
+
+  if (!ready) return null;
+  const openImport = () => setImporting(true);
   return (
-    <div className="maj" role="status">
-      <span>{fr.miseAJour.disponible}</span>
-      <button className="maj__bouton" onClick={() => void updateServiceWorker(true)}>
-        {fr.miseAJour.recharger}
-      </button>
-    </div>
+    <HashRouter>
+      <Recovery />
+      <Routes>
+        <Route path="/lire/:id" element={<ReaderPage />} />
+        <Route element={<Shell onImport={openImport} />}>
+          <Route path="/serie/:id" element={<SeriesPage onImport={openImport} />} />
+          <Route path="/activite" element={<Activity />} />
+          <Route path="/reglages" element={<SettingsPage />} />
+          <Route path="*" element={<Library onImport={openImport} />} />
+        </Route>
+      </Routes>
+      {importing && <ImportPanel onClose={() => setImporting(false)} />}
+    </HashRouter>
   );
 }
 
-// Applique le thème choisi dans Réglages (profiles.settings.theme) dès que le profil arrive.
-function ThemeSync() {
-  const { profile } = useAuth();
+function Recovery() {
+  const { recovery } = useSync();
+  const navigate = useNavigate();
   useEffect(() => {
-    const settings = (profile?.settings ?? {}) as Record<string, unknown>;
-    applyTheme(isTheme(settings.theme) ? settings.theme : "dark");
-  }, [profile]);
+    if (recovery) void navigate("/reglages");
+  }, [recovery, navigate]);
   return null;
 }
 
-// HashRouter : GitHub Pages ne sait pas servir une SPA sur des chemins profonds,
-// le hash (#/connexion) évite les 404 au rechargement.
-export function App() {
+function Shell({ onImport }: { onImport: () => void }) {
+  const items = useImports();
+  const { transfers } = useCloud();
+  const {
+    needRefresh: [stale],
+    updateServiceWorker,
+  } = useRegisterSW();
+  const running = items.find((i) => i.status === "running");
+  const waiting = items.filter((i) => i.status === "waiting").length;
+  const sending = [...transfers.values()].find((t) => t.kind === "up");
   return (
-    <HashRouter>
-      <UpdateBanner />
-      <AuthProvider>
-        <ThemeSync />
-        <Routes>
-          <Route path="/" element={<RootRedirect />} />
-
-          <Route element={<GuardedRoutes allow="auth" />}>
-            <Route path="/bienvenue" element={<WelcomeScreen />} />
-            <Route path="/inscription" element={<SignUpScreen />} />
-            <Route path="/connexion" element={<SignInScreen />} />
-            <Route path="/mot-de-passe-oublie" element={<ForgotPasswordScreen />} />
-          </Route>
-
-          {/* Accessibles quel que soit l'état de session */}
-          <Route path="/confirmation-email" element={<ConfirmEmailScreen />} />
-          <Route path="/nouveau-mot-de-passe" element={<ResetPasswordScreen />} />
-          <Route path="/confidentialite" element={<PrivacyPolicyScreen />} />
-          <Route path="/cgu" element={<TermsScreen />} />
-
-          <Route element={<GuardedRoutes allow="onboarding" />}>
-            <Route path="/onboarding" element={<OnboardingScreen />} />
-          </Route>
-
-          <Route element={<GuardedRoutes allow="home" />}>
-            <Route element={<AppLayout />}>
-              <Route path="/accueil" element={<HomeScreen />} />
-              <Route path="/seances" element={<SessionsScreen />} />
-              <Route path="/courir" element={<RunScreen />} />
-              <Route path="/progres" element={<ProgressScreen />} />
-              <Route path="/profil" element={<ProfileScreen />} />
-              <Route path="/profil/modifier" element={<EditProfileScreen />} />
-              <Route path="/ajouter-seance" element={<AddSessionScreen />} />
-              <Route path="/declarer-activite" element={<DeclareActivityScreen />} />
-              <Route path="/reglages" element={<SettingsScreen />} />
-            </Route>
-          </Route>
-
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AuthProvider>
-    </HashRouter>
+    <div className="shell">
+      <header className="masthead">
+        <NavLink to="/" className="wordmark">
+          Tanko
+        </NavLink>
+        <nav aria-label="Principale">
+          {TABS.map(([to, icon, text]) => (
+            <NavLink key={to} to={to} end>
+              <Icon name={icon} />
+              <span>{text}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <button className="btn primary add" onClick={onImport}>
+          <Icon name="plus" />
+          <span>Ajouter</span>
+        </button>
+      </header>
+      {running ? (
+        <button className="notice" onClick={onImport}>
+          Import de {running.series}, page {running.done} sur {running.total || "…"}
+          {waiting > 0 && `, encore ${waiting} en attente`}
+        </button>
+      ) : (
+        sending && (
+          <p className="notice">
+            Mise en ligne, page {sending.done} sur {sending.total}
+          </p>
+        )
+      )}
+      {stale && (
+        <button className="notice" onClick={() => void updateServiceWorker(true)}>
+          Une nouvelle version est prête. Toucher pour l'installer.
+        </button>
+      )}
+      <main>
+        <Outlet />
+      </main>
+    </div>
   );
 }
