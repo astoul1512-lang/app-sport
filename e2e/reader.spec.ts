@@ -33,6 +33,9 @@ test("importer deux PDF, lire de droite à gauche, enchaîner et reprendre", asy
     { name: "encre_noire_T01_[Team].pdf", buffer: scanPdf(6) },
   ]);
 
+  // Sans compte, l'app prévient que rien n'est partagé.
+  await expect(page.getByText(/2 tomes ne sont que sur cet appareil/)).toBeVisible();
+
   // Les deux noms désignent la même série, tomes dans l'ordre.
   await page
     .getByRole("link", { name: /encre noire/i })
@@ -68,13 +71,17 @@ test("importer deux PDF, lire de droite à gauche, enchaîner et reprendre", asy
   await page.keyboard.press("End");
   await expect(seen(page, 6)).toBeInViewport();
   await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("heading", { name: "Tome 1 terminé" })).toBeVisible();
-  await page.getByRole("button", { name: "Lire tome 2" }).click();
+  // Le tome suivant s'enchaîne ; au bout de la série, l'écran de fin.
+  await expect(page.getByText("Tome 2", { exact: true }).last()).toBeVisible();
   await expect(seen(page, 1)).toBeInViewport();
+  await page.keyboard.press("End");
+  await expect(seen(page, 3)).toBeInViewport();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("heading", { name: "Tome 2 terminé" })).toBeVisible();
 
   await page.goto("/#/activite");
   await expect(page.getByRole("link", { name: /page 3/ })).toBeVisible();
-  await expect(page.getByText("Tomes terminés").locator("..")).toContainText("1");
+  await expect(page.getByText("Tomes terminés").locator("..")).toContainText("2");
 });
 
 test("doubles pages en paysage, zoom, vignettes et réglages", async ({ page }) => {
@@ -121,6 +128,37 @@ test("une bande verticale est reconnue et se lit en défilant", async ({ page })
   await expect(seen(page, 3)).toBeInViewport();
 });
 
+test("téléphone à l'horizontale : on défile vers le bas, d'un tome à l'autre", async ({ page }) => {
+  await page.goto("/");
+  await importFiles(page, [
+    { name: "Fil T1.pdf", buffer: scanPdf(3) },
+    { name: "Fil T2.pdf", buffer: scanPdf(4) },
+  ]);
+  await page.getByRole("link", { name: "Fil" }).first().click();
+  await page.getByRole("link", { name: "Lire tome 1" }).click();
+  await expect(seen(page, 1)).toBeInViewport();
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  const strip = page.getByTestId("bande");
+  await expect(seen(page, 1)).toBeInViewport();
+  expect((await seen(page, 1).boundingBox())!.width).toBeGreaterThan(820);
+  await strip.evaluate((el) => el.scrollBy(0, 1300));
+  await expect(seen(page, 2)).toBeInViewport();
+
+  // Tourner le téléphone garde la page.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(page.getByTestId("scene")).toBeVisible();
+  await expect(seen(page, 2)).toBeInViewport();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(seen(page, 2)).toBeInViewport();
+
+  await strip.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(page).toHaveURL(/lire/);
+  await expect(page.getByRole("status")).toHaveText("Tome 2");
+  await expect(seen(page, 1)).toBeInViewport();
+  expect(await strip.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
 test("un tome importé sur un appareil se lit sur un autre, à la bonne page", async ({
   browser,
 }) => {
@@ -146,6 +184,8 @@ test("un tome importé sur un appareil se lit sur un autre, à la bonne page", a
       timeout: 10_000,
     })
     .toBe(true);
+
+  await expect(mac.getByText(/que sur cet appareil/)).toHaveCount(0);
 
   const phone = await device();
   await phone.goto("/#/");

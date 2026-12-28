@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ReactNode,
   type Ref,
 } from "react";
 import { pageBox } from "../../domain/spreads";
@@ -12,6 +13,8 @@ import type { Volume } from "../../domain/types";
 import { PageImage } from "./PageImage";
 import type { ViewHandle } from "./Reader";
 import { useSize } from "./useSize";
+
+const atBottom = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 3;
 
 /** Lecture en bande verticale. Seules les pages proches de l'écran existent dans le document. */
 export function Strip({
@@ -27,6 +30,9 @@ export function Strip({
   /** Pixels par seconde, 0 à l'arrêt. */
   speed: number;
   onPage: (page: number) => void;
+  /** Affiché sous la dernière page ; en défiler le bout appelle `onEnd`. */
+  footer: ReactNode;
+  chain: boolean;
   onEnd: () => void;
   onMenu: () => void;
   onActivity: () => void;
@@ -37,6 +43,7 @@ export function Strip({
   const width = Math.min(props.width, size.width);
   const [top, setTop] = useState(0);
   const seen = useRef(-1);
+  const left = useRef(false);
   const press = useRef({ x: 0, y: 0, at: 0, top: 0 });
 
   const { tops, heights, total } = useMemo(() => {
@@ -78,6 +85,11 @@ export function Strip({
       onPage(i);
     }
     onActivity();
+    // Tout l'espace de fin a défilé : on enchaîne, une seule fois.
+    if (props.chain && !left.current && el.scrollTop > 0 && atBottom(el)) {
+      left.current = true;
+      onEnd();
+    }
   };
 
   useEffect(() => {
@@ -102,7 +114,7 @@ export function Strip({
   useImperativeHandle(ref, () => ({
     step: (delta) => {
       const el = box.current!;
-      if (delta > 0 && el.scrollTop + el.clientHeight >= total - 4) return onEnd();
+      if (delta > 0 && atBottom(el)) return onEnd();
       el.scrollBy({ top: delta * el.clientHeight * 0.85, behavior: "smooth" });
     },
     zoom: () => {},
@@ -145,6 +157,7 @@ export function Strip({
           ) : null,
         )}
       </div>
+      <div className="strip-end">{props.footer}</div>
     </div>
   );
 }

@@ -8,7 +8,9 @@ import { ReaderPage } from "./features/reader/Reader";
 import { SeriesPage } from "./features/SeriesPage";
 import { SettingsPage } from "./features/SettingsPage";
 import { addFiles, useImports } from "./lib/importer";
-import { useCloud } from "./lib/cloud";
+import { plural } from "./domain/format";
+import { uploadPending, useCloud } from "./lib/cloud";
+import { useSettings } from "./lib/settings";
 import { useStore } from "./lib/store";
 import { useSync } from "./lib/sync";
 import { Icon, type IconName } from "./ui/Icon";
@@ -71,13 +73,19 @@ function Recovery() {
 
 function Shell({ onImport }: { onImport: () => void }) {
   const items = useImports();
-  const { transfers } = useCloud();
+  const { transfers, full, failed } = useCloud();
+  const { volumes, local } = useStore();
+  const { session } = useSync();
+  const { autoUpload } = useSettings();
   const {
     needRefresh: [stale],
     updateServiceWorker,
   } = useRegisterSW();
   const running = items.find((i) => i.status === "running");
   const waiting = items.filter((i) => i.status === "waiting").length;
+  // Ce qui n'existe que sur cet appareil : le lecteur doit le savoir, et savoir quoi faire.
+  const here = [...volumes.values()].filter((v) => !v.deleted && !v.in_cloud && local.has(v.id));
+  const only = `${plural(here.length, "tome")} ${here.length > 1 ? "ne sont" : "n'est"} que sur cet appareil.`;
   const sending = [...transfers.values()].find((t) => t.kind === "up");
   return (
     <div className="shell">
@@ -106,9 +114,24 @@ function Shell({ onImport }: { onImport: () => void }) {
       ) : (
         sending && (
           <p className="notice">
-            Mise en ligne, page {sending.done} sur {sending.total}
+            Mise en ligne, page {sending.done} sur {sending.total}. Garde l'application ouverte.
           </p>
         )
+      )}
+      {here.length > 0 && !running && !sending && (!session || !autoUpload || full) && (
+        <NavLink to="/reglages" className="notice">
+          {only}{" "}
+          {!session
+            ? "Connecte-toi pour les lire partout."
+            : full
+              ? "L'espace en ligne est plein."
+              : "La mise en ligne est désactivée."}
+        </NavLink>
+      )}
+      {session && failed.size > 0 && !sending && (
+        <button className="notice" onClick={() => void uploadPending()}>
+          Un transfert s'est interrompu. Toucher pour le reprendre.
+        </button>
       )}
       {stale && (
         <button className="notice" onClick={() => void updateServiceWorker(true)}>
