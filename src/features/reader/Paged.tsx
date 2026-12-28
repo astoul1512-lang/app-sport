@@ -54,12 +54,21 @@ export function Paged({ ref, ...props }: Props) {
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wheel = useRef({ sum: 0, at: 0 });
 
-  const layoutOf = (spread: number[] | undefined) =>
-    layoutSpread(
-      (spread ?? []).map((p) => pageBox(volume.pages[p]!, crop)),
-      size,
-      fit,
-    );
+  const layoutOf = (spread: number[] | undefined) => {
+    const pages = (spread ?? []).map((p) => pageBox(volume.pages[p]!, crop));
+    // Planche double sur un écran vertical : une moitié à la fois, sinon le texte est trop petit.
+    const wide = pages.length === 1 && pages[0]!.width > pages[0]!.height * 1.1;
+    if (wide && fit === "page" && size.height > size.width)
+      return layoutSpread(pages, { width: size.width * 2, height: size.height }, "page");
+    return layoutSpread(pages, size, fit);
+  };
+  /** Position d'une vue voisine : prête du côté par lequel on y entre. */
+  const restOf = (list: { width: number; height: number }[], side: number) => {
+    const width = list.reduce((n, b) => n + b.width, 0);
+    const x = Math.max(0, (width - size.width) / 2) * (rtl ? -1 : 1) * side;
+    const y = Math.max(0, ((list[0]?.height ?? 0) - size.height) / 2) * side;
+    return `translate(${x}px, ${y}px)`;
+  };
   const boxes = layoutOf(spreads[index]);
   const content = {
     width: boxes.reduce((n, b) => n + b.width, 0),
@@ -138,6 +147,10 @@ export function Paged({ ref, ...props }: Props) {
     if (settle()) return latest.current.step(delta);
     const { z, x, y } = view.current;
     const b = bounds(z);
+    // Vers la fin de la page : vers la gauche de l'image dans un manga, vers la droite sinon.
+    const along = (rtl ? 1 : -1) * delta;
+    if (z <= 1.02 && b.x > 2 && along * x < b.x - 2)
+      return apply({ z, x: x + along * size.width, y }, true);
     const more = delta > 0 ? y > -b.y + 2 : y < b.y - 2;
     if (b.y > 2 && more) apply({ z, x, y: y - delta * size.height * 0.85 }, true);
     else turn(delta, true);
@@ -281,6 +294,13 @@ export function Paged({ ref, ...props }: Props) {
       else slide(0, true);
       return;
     }
+    // Planche en deux moitiés : un glissement va jusqu'à l'autre moitié, pas entre les deux.
+    const { z, x: at, y: top } = view.current;
+    if (g.mode === "pan" && z <= 1.02 && bounds(z).x > 2) {
+      const tx = e.clientX - g.x;
+      const side = Math.abs(tx) > 30 ? Math.sign(tx) : Math.sign(at) || 1;
+      return apply({ z, x: side * bounds(z).x, y: top }, true);
+    }
     if (g.moved || e.timeStamp - g.at > 500) return;
 
     const r = stage.current!.getBoundingClientRect();
@@ -326,7 +346,7 @@ export function Paged({ ref, ...props }: Props) {
                 className="spread"
                 style={{
                   flexDirection: rtl ? "row-reverse" : "row",
-                  ...(i === index ? {} : { transform: "none" }),
+                  ...(i === index ? {} : { transform: restOf(list, i > index ? 1 : -1) }),
                 }}
               >
                 {spread.map((p, k) => (

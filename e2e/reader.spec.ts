@@ -267,6 +267,57 @@ test("la connexion survit à une fermeture brutale et à une ouverture hors rés
   await expect(page.getByText(/À jour à/)).toBeVisible({ timeout: 60_000 });
 });
 
+test("un ancien tome aux pages collées est remis en page, en ligne aussi", async ({
+  page,
+  context,
+}) => {
+  const server = new FakeServer();
+  await server.attach(context);
+  await page.goto("/#/reglages");
+  await page.getByLabel("Email").fill("test@exemple.fr");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("bon-mot-de-passe");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText(/À jour à/)).toBeVisible();
+  await importFiles(page, [{ name: "Colle ch 1.pdf", buffer: scanPdf(3) }]);
+  await expect.poll(() => server.files.size, { timeout: 20_000 }).toBe(5);
+  await page.waitForTimeout(500);
+
+  // Recrée un import d'avant le découpage : la page 2 devient trois pages collées.
+  const old = await page.evaluate(async () => {
+    const done = <T>(r: IDBRequest<T>) =>
+      new Promise<T>((ok) => (r.onsuccess = () => ok(r.result)));
+    const db = await done(indexedDB.open("tanko"));
+    const of = (name: string) => db.transaction(name, "readwrite").objectStore(name);
+    type Vol = { id: string; pages: number[][]; updated_at: string };
+    const [vol] = (await done(of("volumes").getAll())) as Vol[];
+    const { d, t } = (await done(of("pages").get([vol!.id, 1]))) as { d: ArrayBuffer; t: string };
+    const image = await createImageBitmap(new Blob([d], { type: t }));
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height * 3;
+    const ctx = canvas.getContext("2d")!;
+    for (let i = 0; i < 3; i++) ctx.drawImage(image, 0, i * image.height);
+    const blob = await new Promise<Blob>((ok) => canvas.toBlob((b) => ok(b!), "image/jpeg"));
+    const glued = { d: await blob.arrayBuffer(), t: blob.type };
+    await done(of("pages").put(glued, [vol!.id, 1]));
+    vol!.pages[1] = [canvas.width, canvas.height, 0, 0, 0, 0];
+    vol!.updated_at = new Date().toISOString();
+    await done(of("volumes").put(vol));
+    return vol!.id;
+  });
+  await page.reload();
+
+  // Le nouveau tome est en ligne (5 pages, vignettes, couverture), l'ancien a disparu.
+  await expect
+    .poll(() => [...server.files.keys()].filter((k) => k.includes(old)).length, { timeout: 30_000 })
+    .toBe(0);
+  expect(server.files.size).toBe(7);
+  await page.goto("/#/");
+  await page.getByRole("link", { name: "Colle" }).first().click();
+  await expect(page.locator(".volumes li")).toHaveCount(1);
+  await expect(page.locator(".volumes")).toContainText("5 pages");
+});
+
 test("messages d'erreur : fichier inconnu et mauvais mot de passe", async ({ page, context }) => {
   await new FakeServer().attach(context);
   await page.goto("/");
