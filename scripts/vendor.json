@@ -1,0 +1,14 @@
+{
+  "pdfjs-dist": {
+    "version": "6.5.438",
+    "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA=="
+  },
+  "@fontsource/dela-gothic-one": {
+    "version": "6.0.0",
+    "integrity": "sha512-IMlHoMqZDZfpUMejBqx37FxGp/PNLIeX49kMAhJ6UOyqkdhUfC275b1Ud1QrW2jbtIOKJdqhB+CDT9395VGJ1Q=="
+  },
+  "@fontsource/zen-kaku-gothic-new": {
+    "version": "6.0.0",
+    "integrity": "sha512-roFcuKiA5TS4jVYlshj+I9TiaMm6M8hHqcBKfUN94OpLI/PhLKoDQmSfbjkW643s0rLyVWFayQaXkJvOrzfNkA=="
+  }
+}

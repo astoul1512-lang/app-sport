@@ -25,6 +25,12 @@ export default tseslint.config(
       reactRefresh.configs.vite,
       prettier,
     ],
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { varsIgnorePattern: "^_", argsIgnorePattern: "^_" },
+      ],
+    },
     languageOptions: {
       parserOptions: {
         projectService: true,

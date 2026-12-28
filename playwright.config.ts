@@ -1,27 +1,29 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Tests de bout en bout sur viewport mobile 390×844 (CLAUDE.md),
-// sur le build de production servi par `vite preview`.
+const iphone = devices["iPhone 13"];
+// PW_CHROMIUM : utiliser un Chromium déjà installé sur la machine.
+const executablePath = process.env.PW_CHROMIUM;
+
 export default defineConfig({
   testDir: "e2e",
-  fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
     baseURL: "http://localhost:4173",
     trace: "on-first-retry",
-    // Sans ça, le service worker de la PWA court-circuite les mocks réseau.
+    // Sans ça, le service worker court-circuite le faux serveur des tests.
     serviceWorkers: "block",
   },
   projects: [
-    {
-      name: "mobile-webkit",
-      use: { ...devices["iPhone 13"] },
-    },
+    ...(executablePath ? [] : [{ name: "mobile-webkit", use: { ...iphone } }]),
     {
       name: "mobile-chromium",
-      use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
+      use: {
+        ...iphone,
+        defaultBrowserType: "chromium" as const,
+        ...(executablePath ? { launchOptions: { executablePath } } : {}),
+      },
     },
   ],
   webServer: {
@@ -30,10 +32,9 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
-      // Les tests E2E simulent tout le réseau Supabase : URL réelle pour que
-      // les mocks l'interceptent, clé factice (aucun vrai appel ne part).
-      VITE_SUPABASE_URL: "https://tgmsumtwkyjotzqsxgjn.supabase.co",
-      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_factice_pour_les_tests",
+      // Aucun vrai appel ne part : e2e/fake-server.ts intercepte tout.
+      VITE_SUPABASE_URL: "https://faux.supabase.co",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_factice",
     },
   },
 });
