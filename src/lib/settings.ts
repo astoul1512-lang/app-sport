@@ -3,6 +3,7 @@ import type { Fit } from "../domain/spreads";
 import type { Direction } from "../domain/types";
 
 export type Settings = {
+  version: 2;
   /** auto : une page, deux sur grand écran, défilement sur un téléphone à l'horizontale. */
   layout: "auto" | "single" | "double" | "scroll";
   /** Passer au tome suivant sans écran intermédiaire. */
@@ -27,10 +28,11 @@ export type Settings = {
 };
 
 export const DEFAULTS: Settings = {
+  version: 2,
   layout: "auto",
   chain: true,
   fit: "page",
-  crop: false,
+  crop: true,
   background: "noir",
   brightness: 100,
   contrast: 100,
@@ -51,7 +53,10 @@ export const DEFAULTS: Settings = {
 const KEY = "tanko-reglages";
 function read(): Settings {
   try {
-    return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>) };
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Settings>;
+    // Réglages d'avant le rognage par défaut : on le leur active une fois.
+    if (saved.version === undefined) delete saved.crop;
+    return { ...DEFAULTS, ...saved };
   } catch {
     return DEFAULTS;
   }

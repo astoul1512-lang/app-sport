@@ -42,3 +42,12 @@ export function nextToRead(
     );
   return started[0] ?? volumes.find((v) => !progress(v.id)?.finished) ?? volumes[0];
 }
+
+/** « 12 tomes », « 20 chapitres », ou « 5 tomes et chapitres » pour un mélange. */
+export function countLabel(volumes: Pick<Volume, "kind">[]): string {
+  const n = volumes.length;
+  const chapters = volumes.filter((v) => v.kind === "chapter").length;
+  if (n && chapters === n) return `${n} ${n > 1 ? "chapitres" : "chapitre"}`;
+  if (chapters) return `${n} tomes et chapitres`;
+  return `${n} ${n > 1 ? "tomes" : "tome"}`;
+}

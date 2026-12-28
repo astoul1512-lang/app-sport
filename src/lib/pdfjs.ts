@@ -1,7 +1,7 @@
 /** La petite partie de pdf.js utilisée ici. Le moteur est copié dans public/ par scripts/assets.mjs. */
 type Viewport = { width: number; height: number };
 type PdfPage = {
-  getViewport(o: { scale: number }): Viewport;
+  getViewport(o: { scale: number; offsetY?: number }): Viewport;
   getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }>;
   render(o: {
     canvas: HTMLCanvasElement;
