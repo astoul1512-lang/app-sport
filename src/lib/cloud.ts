@@ -172,7 +172,12 @@ export async function loadPage(v: Volume, n: number): Promise<Blob> {
   if (own) return toBlob(own);
   const u = uid();
   if (!v.in_cloud) throw new Error("Cette page n'est pas sur cet appareil.");
-  if (!u) throw new Error("Connecte-toi pour charger cette page.");
+  if (!u)
+    throw new Error(
+      getSync().account
+        ? "Connexion au serveur en attente. Réessaie dans un instant."
+        : "Connecte-toi pour charger cette page.",
+    );
   const blob = await fetchFile(pagePath(u, v, n));
   if (getSettings().keepRead) {
     try {

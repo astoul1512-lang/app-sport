@@ -75,7 +75,7 @@ function Shell({ onImport }: { onImport: () => void }) {
   const items = useImports();
   const { transfers, full, failed } = useCloud();
   const { volumes, local } = useStore();
-  const { session } = useSync();
+  const { session, account, known } = useSync();
   const { autoUpload } = useSettings();
   const {
     needRefresh: [stale],
@@ -118,10 +118,10 @@ function Shell({ onImport }: { onImport: () => void }) {
           </p>
         )
       )}
-      {here.length > 0 && !running && !sending && (!session || !autoUpload || full) && (
+      {here.length > 0 && !running && !sending && known && (!account || !autoUpload || full) && (
         <NavLink to="/reglages" className="notice">
           {only}{" "}
-          {!session
+          {!account
             ? "Connecte-toi pour les lire partout."
             : full
               ? "L'espace en ligne est plein."

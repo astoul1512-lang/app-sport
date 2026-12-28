@@ -224,6 +224,49 @@ test("un tome importé sur un appareil se lit sur un autre, à la bonne page", a
   await expect.poll(() => server.files.size).toBe(0);
 });
 
+test("la connexion survit à une fermeture brutale et à une ouverture hors réseau", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(90_000);
+  await new FakeServer().attach(context);
+  await page.goto("/#/reglages");
+  await page.getByLabel("Email").fill("test@exemple.fr");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("bon-mot-de-passe");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText(/À jour à/)).toBeVisible();
+
+  // Ce que fait l'iPhone : localStorage perdu à la fermeture.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText("test@exemple.fr")).toBeVisible();
+  await expect(page.getByText(/À jour à/)).toBeVisible();
+
+  // Jeton expiré et serveur injoignable : toujours connecté, jamais le formulaire.
+  await page.evaluate(async () => {
+    const open = indexedDB.open("tanko");
+    await new Promise((r) => (open.onsuccess = r));
+    const store = open.result.transaction("meta", "readwrite").objectStore("meta");
+    const key = "session:sb-faux-auth-token";
+    const got = store.get(key);
+    await new Promise((r) => (got.onsuccess = r));
+    const session = JSON.parse(got.result as string) as { expires_at: number };
+    session.expires_at = 1000;
+    const put = store.put(JSON.stringify(session), key);
+    await new Promise((r) => (put.onsuccess = r));
+    localStorage.clear();
+  });
+  await context.route("https://faux.supabase.co/auth/**", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByText(/Tu es connecté/)).toBeVisible();
+  await expect(page.getByLabel("Mot de passe", { exact: true })).toHaveCount(0);
+
+  // Le réseau revient : tout repart sans rien ressaisir.
+  await context.unroute("https://faux.supabase.co/auth/**");
+  await page.getByRole("button", { name: "Réessayer" }).click();
+  await expect(page.getByText(/À jour à/)).toBeVisible({ timeout: 60_000 });
+});
+
 test("messages d'erreur : fichier inconnu et mauvais mot de passe", async ({ page, context }) => {
   await new FakeServer().attach(context);
   await page.goto("/");

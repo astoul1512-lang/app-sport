@@ -3,16 +3,27 @@ import { useSyncExternalStore } from "react";
 import { TABLES, type TableName, type Tables } from "../domain/types";
 import { getMeta, setMeta, type Local } from "./db";
 import { getState, onLocalWrite, rowsOf, writeRows } from "./store";
-import { supabase } from "./supabase";
+import { rememberedEmail, supabase } from "./supabase";
 
 export type SyncState = {
   session: Session | null;
+  /** Compte connu de l'appareil. Sans session, c'est que le réseau manque, pas la connexion. */
+  account: string | null;
+  /** Faux tant qu'on n'a pas relu la connexion gardée. */
+  known: boolean;
   status: "idle" | "syncing" | "error" | "other-account";
   lastSync: number | null;
   /** Arrivée depuis un lien « mot de passe oublié ». */
   recovery: boolean;
 };
-let state: SyncState = { session: null, status: "idle", lastSync: null, recovery: false };
+let state: SyncState = {
+  session: null,
+  account: null,
+  known: false,
+  status: "idle",
+  lastSync: null,
+  recovery: false,
+};
 const listeners = new Set<() => void>();
 const afterSync = new Set<() => void>();
 export const getSync = () => state;
@@ -89,6 +100,11 @@ export function syncNow(): Promise<void> {
 }
 
 async function run(): Promise<void> {
+  // Ouverture sans réseau : la connexion gardée se réveille dès qu'il revient.
+  if (!state.session && state.account && navigator.onLine) {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) setSync({ session: data.session });
+  }
   const uid = state.session?.user.id;
   if (!uid || !navigator.onLine || !getState().ready) return;
   const owner = await getMeta<string>("owner");
@@ -108,14 +124,24 @@ async function run(): Promise<void> {
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 export function startSync(): void {
+  // Tout de suite, sans attendre le réseau : l'appareil sait déjà qui est connecté.
+  void rememberedEmail().then((account) => state.known || setSync({ account, known: true }));
   onLocalWrite(() => {
     clearTimeout(timer);
     timer = setTimeout(() => void syncNow(), 3000);
   });
   supabase.auth.onAuthStateChange((event, session) => {
+    const woke = !state.session;
+    if (session) setSync({ account: session.user.email ?? null, known: true });
+    else if (event === "SIGNED_OUT") setSync({ account: null, known: true });
+    else
+      setTimeout(
+        () => void rememberedEmail().then((account) => setSync({ account, known: true })),
+        0,
+      );
     setSync({ session, ...(event === "PASSWORD_RECOVERY" ? { recovery: true } : {}) });
     // Hors du rappel : supabase-js interdit d'y attendre un autre de ses appels.
-    if (session && event !== "TOKEN_REFRESHED") setTimeout(() => void syncNow(), 0);
+    if (session && (woke || event !== "TOKEN_REFRESHED")) setTimeout(() => void syncNow(), 0);
   });
   window.addEventListener("online", () => void syncNow());
   document.addEventListener("visibilitychange", () => {
