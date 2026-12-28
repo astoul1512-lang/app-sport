@@ -1,5 +1,5 @@
-// Prépare public/ avant le build : moteur PDF, polices et icônes. Rien de tout ça n'est commité.
-// Les paquets viennent du registre npm, à une version figée et vérifiée par son empreinte.
+// Prépare public/ avant le build : moteur PDF et icônes. Rien de tout ça n'est commité.
+// pdf.js vient du registre npm, à une version figée et vérifiée par son empreinte.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,31 +30,24 @@ for (const dir of ["wasm", "cmaps", "standard_fonts", "iccs"])
 for (const file of ["pdf.min.mjs", "pdf.worker.min.mjs"])
   cpSync(`${pdf}/legacy/build/${file}`, `public/pdfjs/${file}`);
 
-mkdirSync("public/fonts", { recursive: true });
-const dela = await vendor("@fontsource/dela-gothic-one");
-const zen = await vendor("@fontsource/zen-kaku-gothic-new");
-cpSync(`${dela}/files/dela-gothic-one-latin-400-normal.woff2`, "public/fonts/dela-400.woff2");
-for (const w of [400, 700])
-  cpSync(`${zen}/files/zen-kaku-gothic-new-latin-${w}-normal.woff2`, `public/fonts/zen-${w}.woff2`);
-
-/* Icône : un tome ouvert, une page tramée et une page d'encre. */
-const PAPER = [245, 214, 218];
-const INK = [42, 33, 102];
+/* Icône : un tome ouvert sur fond de nuit, une page tramée et une page pleine, en bleu. */
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const night = (x, y) => mix([26, 34, 64], [10, 10, 16], Math.min(1, (x + y) / 700));
+const blue = (x, y) => mix([111, 168, 255], [61, 107, 255], Math.min(1, (x + y) / 900));
 function colorAt(x, y) {
   // Coordonnées de 0 à 512 ; les deux pages sont symétriques.
   const left = x < 256;
   const u = left ? x : 512 - x;
-  if (u < 104 || u > 252) return PAPER;
+  if (u < 104 || u > 252) return night(x, y);
   const slope = ((u - 104) / 148) * 34;
   const top = 126 + slope;
   const bottom = 368 + slope;
-  if (y < top || y > bottom) return PAPER;
-  if (!left) return INK;
-  if (u < 122 || u > 236 || y < top + 18 || y > bottom - 18) return INK;
-  const a = (x + y) / Math.SQRT2;
-  const b = (x - y) / Math.SQRT2;
+  if (y < top || y > bottom) return night(x, y);
+  if (!left) return blue(x, y);
+  if (u < 122 || u > 236 || y < top + 18 || y > bottom - 18) return blue(x, y);
   const mod = (n) => ((n % 26) + 26) % 26;
-  return Math.hypot(mod(a) - 13, mod(b) - 13) < 8.5 ? INK : PAPER;
+  const dot = Math.hypot(mod((x + y) / Math.SQRT2) - 13, mod((x - y) / Math.SQRT2) - 13) < 8.5;
+  return dot ? blue(x, y) : night(x, y);
 }
 function png(size) {
   const S = 4; // suréchantillonnage, pour des bords nets
